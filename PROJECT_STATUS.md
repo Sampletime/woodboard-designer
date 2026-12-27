@@ -1,6 +1,6 @@
 # Woodboard Designer — Project Status
 
-Last reviewed: 23 December 2026
+Last reviewed: 27 December 2026
 
 ## Project direction
 
@@ -110,3 +110,20 @@ Validation still required:
 - Browser interaction and responsive-layout testing.
 - Confirm calculation edge cases, particularly zero complete slices and exact-fit cuts.
 - Compare the slice-count and remainder calculations against the reference engine.
+
+
+## Dual Panel Mode — Stage 3 (development branch)
+
+Implemented the first shared assembly model and paired views:
+- Each available slice can be allocated to Board 1, Board 2 or Unused.
+- Each slice can be marked as rotated through 180 degrees.
+- Added a sequence view for each board, with up/down controls to change slice order.
+- Added a physical-grid view for each board. It uses the same ordered slice list as the sequence view, so changes are reflected in both.
+- Slice previews show the strip species colours and reverse their strip order when the slice is marked rotated.
+- Allocation/order entries are reconciled when source settings change and slice IDs become unavailable.
+
+Validation:
+- JavaScript syntax check passed after the Stage 3 change.
+- GitHub Pages deployment should be checked before user testing.
+- Full browser interaction and physical interpretation of the rotation axis/grid arrangement still require review. The grid is currently a schematic arrangement of slices, not a dimensionally scaled finished-board rendering.
+- Finished-board dimension calculations and manufacturing details remain for later stages.
