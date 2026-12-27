@@ -208,7 +208,7 @@ function renderPanelBInputs(){
 }
 function schedulePanelBUpdate(){clearTimeout(panelBDebounce);panelBDebounce=setTimeout(updatePanelBPreview,120);}
 function updatePanelBPreview(){
-  if(dualPanelMode)updateSliceInventory();
+  // Draw Panel B independently first: slice/assembly rendering must never block this source preview.
   const data=stripsB.map(s=>({species:getSpecies(s.speciesId),width:Number(s.width)}));
   const length=Number(document.getElementById("panelLengthB").value), thickness=Number(document.getElementById("stripThicknessB").value);
   const valid=data.length && data.every(x=>x.species && Number.isFinite(x.width)&&x.width>0) && Number.isFinite(length)&&length>0 && Number.isFinite(thickness)&&thickness>0;
@@ -220,6 +220,11 @@ function updatePanelBPreview(){
   data.forEach(x=>{const r=document.createElementNS(NS,"rect");r.setAttribute("x","20");r.setAttribute("y",String(y));r.setAttribute("width",String(w));r.setAttribute("height",String(x.width*scale));r.setAttribute("fill",x.species.color);r.setAttribute("stroke","#29231d");r.setAttribute("stroke-width","0.8");svg.appendChild(r);y+=x.width*scale;});
   status.textContent=data.length+" strips · total laminate width "+fmt(total)+" mm";
   dims.textContent="Panel B: "+fmt(length)+" × "+fmt(total)+" mm · original strip thickness "+fmt(thickness)+" mm";
+  // Keep the inventory in sync after the source drawing has successfully refreshed.
+  if(dualPanelMode){
+    try { updateSliceInventory(); }
+    catch(error){ console.error("Panel B slice inventory refresh failed:",error); }
+  }
 }
 function inputs() {
   return {
@@ -465,7 +470,12 @@ document.getElementById("modeToggle").addEventListener("click",()=>{
   document.getElementById("modeStatus").textContent=dualPanelMode?"Dual Panel Mode":"Standard mode";
   if(dualPanelMode){updatePanelBPreview();updateSliceInventory();}else{updateSliceInventory();}
 });
-document.getElementById("addB").addEventListener("click",()=>{if(!species.length){showError("Add a wood species before adding a Panel B strip.");return;}stripsB.push({speciesId:species[0].id,width:"20"});renderPanelBInputs();updatePanelBPreview();});
+document.getElementById("addB").addEventListener("click",()=>{
+  if(!species.length){showError("Add a wood species before adding a Panel B strip.");return;}
+  stripsB.push({speciesId:species[0].id,width:"20"});
+  renderPanelBInputs();
+  updatePanelBPreview();
+});
 ["panelLengthB","stripThicknessB"].forEach(id=>{
   const field=document.getElementById(id);
   field.addEventListener("input",schedulePanelBUpdate);
