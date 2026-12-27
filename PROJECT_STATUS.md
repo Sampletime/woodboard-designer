@@ -77,3 +77,21 @@ The browser edition's JavaScript syntax check also passed. This is not a substit
 - Do not publish changes to the live application without Paul's approval.
 - Update this file with meaningful changes, known bugs and next priorities.
 - Keep conversational summaries concise; use source files and this status record as the project reference.
+
+## Dual Panel Mode — Stage 1 (development branch)
+
+Development branch: `development/dual-panel-stage-1`
+
+Stage 1 interface work:
+- Added a mode switch in the header; Standard Mode remains the default.
+- Added an independently configurable Panel B with its own strip list, strip widths, starting panel length and original strip thickness.
+- Panel A and Panel B use the same wood species library, while retaining separate strip arrangements.
+- Added a separate live striped-panel preview and dimension summary for Panel B.
+- Species name and colour edits are shared; a species cannot be deleted while either panel still uses it.
+- Reset Example restores both panels to their initial example settings.
+- Slice generation, inventory, final-board assembly and manufacturing calculations are deliberately not part of Stage 1.
+
+Safety:
+- These changes are confined to `development/dual-panel-stage-1`.
+- The `main` branch and live published application have not been changed.
+- Browser interaction testing is still required before treating this stage as accepted.
