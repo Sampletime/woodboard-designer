@@ -390,7 +390,6 @@ function updateSliceInventory(){
 }
 function updatePreview(){
   const data=inputs();
-  updateSliceInventory();
   const invalid=data.strips.some(s=>!s.name||!Number.isFinite(s.width)||s.width<=0)||
     !Number.isFinite(data.panel_length)||data.panel_length<=0||!Number.isFinite(data.strip_thickness)||data.strip_thickness<=0||
     !Number.isFinite(data.cut_length)||data.cut_length<=0||!Number.isFinite(data.kerf)||data.kerf<0;
@@ -403,7 +402,12 @@ function updatePreview(){
     const leftover = data.panel_length - (sections * data.cut_length + totalKerf);
     if (!Number.isFinite(panelWidth) || !Number.isFinite(leftover)) throw new Error("These dimensions are too large to calculate.");
     draw({panel_width: panelWidth, sections, total_kerf: totalKerf, leftover});
-  } catch(err) { showError(err.message || "Could not calculate the preview."); }
+  } catch(err) { showError(err.message || "Could not calculate the preview."); return; }
+  // The original Panel A drawing must remain independent of the dual-panel inventory.
+  if(dualPanelMode){
+    try { updateSliceInventory(); }
+    catch(error){ console.error("Panel A slice inventory refresh failed:",error); }
+  }
 }
 function draw(r){
   const data=inputs(), panelLength=data.panel_length, panelWidth=r.panel_width, n=r.sections;
