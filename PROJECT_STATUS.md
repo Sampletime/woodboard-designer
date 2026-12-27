@@ -158,3 +158,13 @@ Validation:
 - Reintroduced per-board slice controls in a separate, bounded change: select a slice, rotate it 180°, promote/relegate it, or return it to unused.
 - The original single-board preview, drawing function, dimensions table and controls remain present.
 - JavaScript syntax parse check passed. Browser interaction still needs user verification.
+
+
+## 27 December 2026 — dual-panel allocation bug fix
+
+- Diagnosed why the slice inventory and allocation workflow did not appear: the `selectedBoardSlices` state object was referenced but never declared. The resulting JavaScript error stopped inventory rendering before it could be shown.
+- Moved the finished-board selector and adjustment-button event wiring out of the Reset Example handler so those controls initialise on page load.
+- Reset Example now clears slice assignments, board orders and selected-slice state before rebuilding the two source panels and inventory.
+- Clarified that Panel B slices are listed separately in the shared inventory and can be allocated to either finished board.
+- Updated the service-worker cache version to force clients to load the corrected application.
+- Browser interaction verification remains outstanding; the user should confirm that Panel B slice allocation now appears and updates the selected finished-board preview.
