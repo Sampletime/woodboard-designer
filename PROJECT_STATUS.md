@@ -134,3 +134,13 @@ Validation:
 - Replaced the duplicate physical-grid view with a larger finished-board end-grain face preview for each board.
 - The preview lays the allocated slices out in sequence and shows each slice's wood-species colour pattern; changing sequence order or 180-degree rotation updates the preview.
 - The current drawing is explicitly labelled schematic. It is intended to show the visual pattern and assembly order, not yet claim final physical dimensions or a fully validated grain orientation.
+
+
+## Stage 3 dimensional board-face preview refinement
+
+- The finished-board face now uses the narrowest allocated slice width as a common finished width.
+- Wider slices are symmetrically trimmed in the drawing so both long edges are straight and aligned.
+- Each row height is drawn from that slice's source strip thickness; total face length is the sum of the allocated slice thicknesses.
+- Board thickness is shown as the common cross-cut length.
+- Saw kerf remains accounted for in the number of available slices and source-panel remainder; it is not incorrectly inserted between assembled slices.
+- The preview reports finished face width, length and board thickness. It remains a planning preview; a separate user-defined finishing allowance for squaring the two short ends has not yet been added.
