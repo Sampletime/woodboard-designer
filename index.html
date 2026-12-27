@@ -56,7 +56,7 @@ footer { margin-top:12px; color:#6d665f; font-size:11px; line-height:1.4; }
 </style>
 </head>
 <body>
-<header><h1>Woodboard Designer</h1><p>Browser Edition · Runs on this device without Python</p></header>
+<header><h1>Woodboard Designer</h1><p>Browser Edition · Runs on this device without Python</p><div class="actions"><button id="modeToggle" type="button">Enable Dual Panel Mode</button><span id="modeStatus" class="small" style="color:#ddd4ca;align-self:center">Standard mode</span></div></header>
 <main>
 <section class="panel">
   <h2>Wood library</h2>
@@ -79,13 +79,13 @@ footer { margin-top:12px; color:#6d665f; font-size:11px; line-height:1.4; }
   <h3>Layout</h3>
   <label class="small"><input id="reverse" type="checkbox" checked>Reverse alternate rows (experimental)</label>
   <div class="actions"><button class="primary" id="export">Export SVG preview</button></div>
-  <footer>Prototype model only. Edge trimming, sanding allowances, and finished-size optimisation are not included.</footer>
+  <section id="panelBControls" style="display:none;margin-top:22px;padding-top:16px;border-top:2px solid var(--line)"><h2>Source panel B</h2><div class="small">Configure a second source panel independently. It uses the shared wood species library, but has its own strip arrangement and dimensions.</div><div class="strip-head" style="margin-top:12px"><span>Wood species</span><span>Width mm</span><span></span></div><div id="stripsB"></div><div class="actions"><button id="addB" type="button">+ Add Panel B strip</button></div><h3>Panel B dimensions</h3><div class="params"><label for="panelLengthB">Starting panel length (mm)</label><input id="panelLengthB" type="number" min="0.1" step="any" value="300"><label for="stripThicknessB">Original strip thickness (mm)</label><input id="stripThicknessB" type="number" min="0.1" step="any" value="30"></div><div class="small" style="margin-top:8px">Panel B is independent of Panel A. Slice generation and final assembly controls will be introduced in a later stage.</div></section><footer>Prototype model only. Edge trimming, sanding allowances, and finished-size optimisation are not included.</footer>
 </section>
 <section class="panel">
   <div class="preview-head"><div><h2>Live board preview</h2><div id="status">Preparing preview…</div></div></div>
   <div id="warning"></div>
   <div class="drawing"><svg id="board" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Original laminated glue-up on the left and finished end-grain board on the right"></svg></div>
-  <div class="table-wrap"><h3>Calculated dimensions and material use</h3><table><thead><tr><th>Measurement</th><th>Calculated value</th></tr></thead><tbody id="dimensions"></tbody></table></div>
+  <section id="panelBPreview" style="display:none;margin-top:18px"><h2>Source panel B preview</h2><div id="statusB" class="small"></div><div class="drawing"><svg id="boardB" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Panel B striped source panel"></svg></div><div class="small" id="dimensionsB"></div></section><div class="table-wrap"><h3>Calculated dimensions and material use</h3><table><thead><tr><th>Measurement</th><th>Calculated value</th></tr></thead><tbody id="dimensions"></tbody></table></div>
 </section>
 </main>
 <script>
@@ -107,6 +107,8 @@ let species = initialSpecies.map(s=>({...s}));
 let strips = initialStrips.map(s=>({...s}));
 let nextSpeciesId = 4;
 let debounce = null;
+let dualPanelMode = false;
+let stripsB = [{speciesId:2,width:"25"},{speciesId:1,width:"25"},{speciesId:3,width:"25"}];
 function getSpecies(id) { return species.find(s=>s.id===Number(id)); }
 function renderSpecies() {
   speciesRows.innerHTML = "";
@@ -144,6 +146,34 @@ function renderStripInputs() {
     remove.addEventListener("click",()=>{if(strips.length<=1){showError("At least one strip is required.");return;}strips.splice(index,1);renderStripInputs();updatePreview();});
     row.append(select,width,up,down,remove); stripsEl.appendChild(row);
   });
+}
+function renderPanelBInputs(){
+  const host=document.getElementById("stripsB"); host.innerHTML="";
+  stripsB.forEach((strip,index)=>{
+    const row=document.createElement("div"); row.className="strip-row"; row.style.gridTemplateColumns="minmax(80px,1fr) 66px 58px";
+    const select=document.createElement("select"); select.setAttribute("aria-label","Panel B wood species");
+    species.forEach(item=>{const o=document.createElement("option");o.value=String(item.id);o.textContent=item.name||"Unnamed species";select.appendChild(o);});
+    select.value=String(strip.speciesId); select.addEventListener("change",()=>{stripsB[index].speciesId=Number(select.value);updatePanelBPreview();});
+    const width=document.createElement("input");width.type="number";width.min="0.1";width.step="any";width.value=strip.width;width.setAttribute("aria-label","Panel B strip width in millimetres");
+    width.addEventListener("input",()=>{stripsB[index].width=width.value;schedulePanelBUpdate();});
+    const remove=document.createElement("button");remove.className="remove";remove.textContent="Remove";remove.disabled=stripsB.length<=1;
+    remove.addEventListener("click",()=>{if(stripsB.length>1){stripsB.splice(index,1);renderPanelBInputs();updatePanelBPreview();}});
+    row.append(select,width,remove);host.appendChild(row);
+  });
+}
+function schedulePanelBUpdate(){clearTimeout(debounce);debounce=setTimeout(()=>{updatePreview();updatePanelBPreview();},120);}
+function updatePanelBPreview(){
+  const data=stripsB.map(s=>({species:getSpecies(s.speciesId),width:Number(s.width)}));
+  const length=Number(document.getElementById("panelLengthB").value), thickness=Number(document.getElementById("stripThicknessB").value);
+  const valid=data.length && data.every(x=>x.species && Number.isFinite(x.width)&&x.width>0) && Number.isFinite(length)&&length>0 && Number.isFinite(thickness)&&thickness>0;
+  const svg=document.getElementById("boardB"), status=document.getElementById("statusB"), dims=document.getElementById("dimensionsB");
+  if(!valid){status.textContent="Enter valid positive dimensions and strip widths for Panel B.";dims.textContent="";svg.innerHTML="";return;}
+  const total=data.reduce((a,x)=>a+x.width,0), scale=Math.min(2.2,560/length,300/total), w=length*scale;
+  svg.setAttribute("viewBox","0 0 "+(w+40)+" "+(total*scale+60));svg.innerHTML="";
+  const NS="http://www.w3.org/2000/svg";let y=25;
+  data.forEach(x=>{const r=document.createElementNS(NS,"rect");r.setAttribute("x","20");r.setAttribute("y",String(y));r.setAttribute("width",String(w));r.setAttribute("height",String(x.width*scale));r.setAttribute("fill",x.species.color);r.setAttribute("stroke","#29231d");r.setAttribute("stroke-width","0.8");svg.appendChild(r);y+=x.width*scale;});
+  status.textContent=data.length+" strips · total laminate width "+fmt(total)+" mm";
+  dims.textContent="Panel B: "+fmt(length)+" × "+fmt(total)+" mm · original strip thickness "+fmt(thickness)+" mm";
 }
 function inputs() {
   return {
@@ -220,10 +250,20 @@ function draw(r){
   addDimension("Remaining panel length",`${fmt(r.leftover)} mm`);
   statusEl.textContent=`${data.strips.length} strips · laminate width ${fmt(panelWidth)} mm · ${n} usable sections · ${fmt(r.leftover)} mm remaining`;
 }
-document.getElementById("addSpecies").addEventListener("click",()=>{const id=nextSpeciesId++;species.push({id,name:"New wood",color:"#a88b64"});renderSpecies();renderStripInputs();});
+document.getElementById("addSpecies").addEventListener("click",()=>{const id=nextSpeciesId++;species.push({id,name:"New wood",color:"#a88b64"});renderSpecies();renderStripInputs();renderPanelBInputs();updatePanelBPreview();});
 document.getElementById("add").addEventListener("click",()=>{if(!species.length){showError("Add a wood species before adding a strip.");return;}strips.push({speciesId:species[0].id,width:"20"});renderStripInputs();updatePreview();});
 document.getElementById("reset").addEventListener("click",()=>{species=initialSpecies.map(s=>({...s}));strips=initialStrips.map(s=>({...s}));nextSpeciesId=4;document.getElementById("panelLength").value="300";document.getElementById("stripThickness").value="30";document.getElementById("cutLength").value="40";document.getElementById("kerf").value="3";document.getElementById("reverse").checked=true;renderSpecies();renderStripInputs();updatePreview();});
 ["panelLength","stripThickness","cutLength","kerf","reverse"].forEach(id=>{document.getElementById(id).addEventListener("input",scheduleUpdate);document.getElementById(id).addEventListener("change",scheduleUpdate);});
+document.getElementById("modeToggle").addEventListener("click",()=>{
+  dualPanelMode=!dualPanelMode;
+  document.getElementById("panelBControls").style.display=dualPanelMode?"block":"none";
+  document.getElementById("panelBPreview").style.display=dualPanelMode?"block":"none";
+  document.getElementById("modeToggle").textContent=dualPanelMode?"Return to Standard Mode":"Enable Dual Panel Mode";
+  document.getElementById("modeStatus").textContent=dualPanelMode?"Dual Panel Mode":"Standard mode";
+  if(dualPanelMode)updatePanelBPreview();
+});
+document.getElementById("addB").addEventListener("click",()=>{if(!species.length){showError("Add a wood species before adding a Panel B strip.");return;}stripsB.push({speciesId:species[0].id,width:"20"});renderPanelBInputs();updatePanelBPreview();});
+["panelLengthB","stripThicknessB"].forEach(id=>document.getElementById(id).addEventListener("input",schedulePanelBUpdate));
 document.getElementById("export").addEventListener("click",()=>{
   try {
     const clone = board.cloneNode(true);
@@ -235,7 +275,7 @@ document.getElementById("export").addEventListener("click",()=>{
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   } catch(err) { showError(err.message || "Could not export SVG."); }
 });
-renderSpecies();renderStripInputs();updatePreview();
+renderSpecies();renderStripInputs();renderPanelBInputs();updatePreview();updatePanelBPreview();
 window.addEventListener("resize",scheduleUpdate);
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
