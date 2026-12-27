@@ -116,12 +116,12 @@ function renderSpecies() {
     const tr=document.createElement("tr");
     const nameTd=document.createElement("td"), colorTd=document.createElement("td"), actionTd=document.createElement("td");
     const name=document.createElement("input"); name.type="text"; name.value=item.name; name.setAttribute("aria-label","Species name");
-    name.addEventListener("input",()=>{item.name=name.value; stripsEl.querySelectorAll("select").forEach(sel=>{const opt=Array.from(sel.options).find(o=>Number(o.value)===item.id);if(opt)opt.textContent=item.name||"Unnamed species";}); scheduleUpdate();});
+    name.addEventListener("input",()=>{item.name=name.value; stripsEl.querySelectorAll("select").forEach(sel=>{const opt=Array.from(sel.options).find(o=>Number(o.value)===item.id);if(opt)opt.textContent=item.name||"Unnamed species";}); document.getElementById("stripsB").querySelectorAll("select").forEach(sel=>{const opt=Array.from(sel.options).find(o=>Number(o.value)===item.id);if(opt)opt.textContent=item.name||"Unnamed species";}); scheduleUpdate();});
     const color=document.createElement("input"); color.type="color"; color.value=item.color; color.setAttribute("aria-label",item.name+" colour");
     color.addEventListener("input",()=>{item.color=color.value; scheduleUpdate();});
     const remove=document.createElement("button"); remove.className="remove"; remove.textContent="Remove";
     remove.addEventListener("click",()=>{
-      if(strips.some(s=>s.speciesId===item.id)){showError("Remove or reassign every strip using “"+item.name+"” before deleting this species.");return;}
+      if(strips.some(s=>s.speciesId===item.id)||stripsB.some(s=>s.speciesId===item.id)){showError("Remove or reassign every strip using “"+item.name+"” in both panels before deleting this species.");return;}
       if(species.length<=1){showError("At least one wood species is required.");return;}
       species=species.filter(s=>s.id!==item.id); renderSpecies(); renderStripInputs(); updatePreview();
     });
@@ -161,7 +161,7 @@ function renderPanelBInputs(){
     row.append(select,width,remove);host.appendChild(row);
   });
 }
-function schedulePanelBUpdate(){clearTimeout(debounce);debounce=setTimeout(()=>{updatePreview();updatePanelBPreview();},120);}
+function schedulePanelBUpdate(){clearTimeout(debounce);debounce=setTimeout(updatePanelBPreview,120);}
 function updatePanelBPreview(){
   const data=stripsB.map(s=>({species:getSpecies(s.speciesId),width:Number(s.width)}));
   const length=Number(document.getElementById("panelLengthB").value), thickness=Number(document.getElementById("stripThicknessB").value);
@@ -252,7 +252,7 @@ function draw(r){
 }
 document.getElementById("addSpecies").addEventListener("click",()=>{const id=nextSpeciesId++;species.push({id,name:"New wood",color:"#a88b64"});renderSpecies();renderStripInputs();renderPanelBInputs();updatePanelBPreview();});
 document.getElementById("add").addEventListener("click",()=>{if(!species.length){showError("Add a wood species before adding a strip.");return;}strips.push({speciesId:species[0].id,width:"20"});renderStripInputs();updatePreview();});
-document.getElementById("reset").addEventListener("click",()=>{species=initialSpecies.map(s=>({...s}));strips=initialStrips.map(s=>({...s}));nextSpeciesId=4;document.getElementById("panelLength").value="300";document.getElementById("stripThickness").value="30";document.getElementById("cutLength").value="40";document.getElementById("kerf").value="3";document.getElementById("reverse").checked=true;renderSpecies();renderStripInputs();updatePreview();});
+document.getElementById("reset").addEventListener("click",()=>{species=initialSpecies.map(s=>({...s}));strips=initialStrips.map(s=>({...s}));nextSpeciesId=4;document.getElementById("panelLength").value="300";document.getElementById("stripThickness").value="30";document.getElementById("cutLength").value="40";document.getElementById("kerf").value="3";document.getElementById("reverse").checked=true;stripsB=[{speciesId:2,width:"25"},{speciesId:1,width:"25"},{speciesId:3,width:"25"}];document.getElementById("panelLengthB").value="300";document.getElementById("stripThicknessB").value="30";renderSpecies();renderStripInputs();renderPanelBInputs();updatePreview();updatePanelBPreview();});
 ["panelLength","stripThickness","cutLength","kerf","reverse"].forEach(id=>{document.getElementById(id).addEventListener("input",scheduleUpdate);document.getElementById(id).addEventListener("change",scheduleUpdate);});
 document.getElementById("modeToggle").addEventListener("click",()=>{
   dualPanelMode=!dualPanelMode;
