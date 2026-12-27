@@ -127,3 +127,10 @@ Validation:
 - GitHub Pages deployment should be checked before user testing.
 - Full browser interaction and physical interpretation of the rotation axis/grid arrangement still require review. The grid is currently a schematic arrangement of slices, not a dimensionally scaled finished-board rendering.
 - Finished-board dimension calculations and manufacturing details remain for later stages.
+
+
+## Stage 3 visual refinement
+
+- Replaced the duplicate physical-grid view with a larger finished-board end-grain face preview for each board.
+- The preview lays the allocated slices out in sequence and shows each slice's wood-species colour pattern; changing sequence order or 180-degree rotation updates the preview.
+- The current drawing is explicitly labelled schematic. It is intended to show the visual pattern and assembly order, not yet claim final physical dimensions or a fully validated grain orientation.
