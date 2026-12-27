@@ -74,15 +74,6 @@ td:last-child,th:last-child { text-align:right; white-space:nowrap; }
 .finished-board-wrap { border:1px solid #e7e2dd; border-radius:8px; padding:12px; background:#fff; }
 .finished-board-svg { display:block; width:100%; height:auto; }
 .finished-board-note { margin:8px 0 0; color:#625c56; font-size:12px; line-height:1.45; }
-.finished-board-layout { display:grid; grid-template-columns:minmax(0,1fr) 170px; gap:12px; align-items:start; }
-.board-controls { display:grid; gap:7px; font-size:12px; }
-.board-controls select,.board-controls button { width:100%; padding:7px; font-size:12px; }
-.board-controls button { cursor:pointer; }
-.board-controls .control-row { display:grid; grid-template-columns:1fr 1fr; gap:5px; }
-.board-controls .control-hint { color:#625c56; line-height:1.4; }
-.finished-slice { cursor:pointer; }
-.finished-slice.selected { stroke:#e06b19 !important; stroke-width:3 !important; }
-@media(max-width:760px){.finished-board-layout{grid-template-columns:minmax(0,1fr);}.board-controls{grid-template-columns:1fr 1fr;}.board-controls .control-hint{grid-column:1/-1;}}
 .grid-slice { border:1px solid var(--line); border-radius:6px; padding:5px; min-width:0; font-size:11px; }
 .grid-slice .slice-mini { height:50px; display:flex; border:1px solid #777; overflow:hidden; margin-bottom:4px; }
 .grid-slice .slice-mini span { min-width:2px; border-right:1px solid #3336; }
@@ -125,8 +116,8 @@ footer { margin-top:12px; color:#6d665f; font-size:11px; line-height:1.4; }
   <div id="warning"></div>
   <div class="drawing"><svg id="board" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Original laminated glue-up on the left and finished end-grain board on the right"></svg></div>
   <section id="panelBPreview" style="display:none;margin-top:18px"><h2>Source panel B preview</h2><div id="statusB" class="small"></div><div class="drawing"><svg id="boardB" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Panel B striped source panel"></svg></div><div class="small" id="dimensionsB"></div></section><section id="sliceInventory" style="display:none;margin-top:18px"><h2>Stage 2 · Slice inventory</h2><p class="small">Each cross-cut section is a separate physical slice. Assign each slice to Board 1, Board 2 or leave it unused. Rotate individual slices by 180° where required. Changes to source dimensions may change the available slice IDs.</p><div class="table-wrap"><table><thead><tr><th>Source</th><th>Available slices</th><th>Slice size (L × W × T)</th><th>End remainder</th></tr></thead><tbody id="sliceSummary"></tbody></table></div><div id="sliceLists" class="slice-lists"></div><div id="sliceAllocationSummary" class="slice-allocation-summary"></div>
-  <div class="assembly-board" id="assemblyBoard1"><h3>Board 1 assembly</h3><div class="assembly-views"><div class="assembly-view"><h4>Sequence view · use arrows to reorder</h4><div id="sequenceBoard1" class="sequence-list"></div></div><div class="assembly-view"><h4>Finished board · end-grain face</h4><div class="finished-board-layout"><div class="finished-board-wrap"><svg id="finishedBoard1" class="finished-board-svg" role="img" aria-label="Schematic end-grain face of Board 1"></svg><p id="finishedBoardNote1" class="finished-board-note"></p></div><div class="board-controls"><strong>Adjust slices</strong><select id="boardSliceSelect1" aria-label="Select slice on Board 1"></select><button type="button" id="boardRotate1">Rotate 180°</button><div class="control-row"><button type="button" id="boardUp1">Promote ↑</button><button type="button" id="boardDown1">Relegate ↓</button></div><button type="button" id="boardRemove1">Return to unused</button><div class="control-hint" id="boardControlHint1">Select a slice in the image or from the list.</div></div></div></div></div></div>
-  <div class="assembly-board" id="assemblyBoard2"><h3>Board 2 assembly</h3><div class="assembly-views"><div class="assembly-view"><h4>Sequence view · use arrows to reorder</h4><div id="sequenceBoard2" class="sequence-list"></div></div><div class="assembly-view"><h4>Finished board · end-grain face</h4><div class="finished-board-layout"><div class="finished-board-wrap"><svg id="finishedBoard2" class="finished-board-svg" role="img" aria-label="Schematic end-grain face of Board 2"></svg><p id="finishedBoardNote2" class="finished-board-note"></p></div><div class="board-controls"><strong>Adjust slices</strong><select id="boardSliceSelect2" aria-label="Select slice on Board 2"></select><button type="button" id="boardRotate2">Rotate 180°</button><div class="control-row"><button type="button" id="boardUp2">Promote ↑</button><button type="button" id="boardDown2">Relegate ↓</button></div><button type="button" id="boardRemove2">Return to unused</button><div class="control-hint" id="boardControlHint2">Select a slice in the image or from the list.</div></div></div></div></div></div></section>
+  <div class="assembly-board" id="assemblyBoard1"><h3>Board 1 assembly</h3><div class="assembly-views"><div class="assembly-view"><h4>Sequence view · use arrows to reorder</h4><div id="sequenceBoard1" class="sequence-list"></div></div><div class="assembly-view"><h4>Finished board · end-grain face</h4><div class="finished-board-wrap"><svg id="finishedBoard1" class="finished-board-svg" role="img" aria-label="Schematic end-grain face of Board 1"></svg><p id="finishedBoardNote1" class="finished-board-note"></p></div></div></div></div>
+  <div class="assembly-board" id="assemblyBoard2"><h3>Board 2 assembly</h3><div class="assembly-views"><div class="assembly-view"><h4>Sequence view · use arrows to reorder</h4><div id="sequenceBoard2" class="sequence-list"></div></div><div class="assembly-view"><h4>Finished board · end-grain face</h4><div class="finished-board-wrap"><svg id="finishedBoard2" class="finished-board-svg" role="img" aria-label="Schematic end-grain face of Board 2"></svg><p id="finishedBoardNote2" class="finished-board-note"></p></div></div></div></div></section>
   <div class="table-wrap"><h3>Calculated dimensions and material use</h3><table><thead><tr><th>Measurement</th><th>Calculated value</th></tr></thead><tbody id="dimensions"></tbody></table></div>
 </section>
 </main>
@@ -153,7 +144,6 @@ let panelBDebounce = null;
 let dualPanelMode = false;
 const sliceAssignments = new Map();
 const sliceOrders = {board1:[],board2:[]};
-const selectedBoardSlices = {board1:null,board2:null};
 let stripsB = [{speciesId:2,width:"25"},{speciesId:1,width:"25"},{speciesId:3,width:"25"}];
 function getSpecies(id) { return species.find(s=>s.id===Number(id)); }
 function renderSpecies() {
@@ -270,69 +260,199 @@ function moveAssemblySlice(boardKey,id,delta){
   [order[from],order[to]]=[order[to],order[from]];
   renderAssemblyViews();
 }
-function selectBoardSlice(key,id){selectedBoardSlices[key]=id;renderAssemblyViews();}
-function adjustSelectedSlice(key,action){
-  const id=selectedBoardSlices[key],order=sliceOrders[key],index=order.indexOf(id);
-  if(index<0)return;
-  if(action==="rotate"){const a=sliceAssignments.get(id);a.rotated=!a.rotated;}
-  if(action==="up"&&index>0)[order[index-1],order[index]]=[order[index],order[index-1]];
-  if(action==="down"&&index<order.length-1)[order[index+1],order[index]]=[order[index],order[index+1]];
-  if(action==="remove"){sliceAssignments.get(id).board="unused";order.splice(index,1);selectedBoardSlices[key]=order[Math.min(index,order.length-1)]||null;updateSliceAllocationSummary();}
-  renderAssemblyViews();
-}
 function renderAssemblyViews(){
   const defs=currentSliceDefinitions(),byId=new Map(defs.map(x=>[x.id,x]));
   for(const key of ["board1","board2"]){
     const suffix=key==="board1"?"1":"2";
     const sequence=document.getElementById("sequence"+(key==="board1"?"Board1":"Board2"));
-    const svg=document.getElementById("finishedBoard"+suffix),note=document.getElementById("finishedBoardNote"+suffix);
-    const select=document.getElementById("boardSliceSelect"+suffix),hint=document.getElementById("boardControlHint"+suffix);
-    if(!sequence||!svg||!note||!select)continue;
+    const svg=document.getElementById("finishedBoard"+suffix);
+    const note=document.getElementById("finishedBoardNote"+suffix);
+    if(!sequence||!svg||!note)continue;
     sequence.innerHTML="";svg.innerHTML="";
     const chosen=sliceOrders[key].map(id=>byId.get(id)).filter(Boolean);
-    if(!chosen.some(x=>x.id===selectedBoardSlices[key]))selectedBoardSlices[key]=chosen[0]?.id||null;
-    select.innerHTML="";
     chosen.forEach((def,index)=>{
       const assignment=sliceAssignments.get(def.id)||{rotated:false};
-      const opt=document.createElement("option");opt.value=def.id;opt.textContent=(index+1)+". "+def.id;select.appendChild(opt);
       const item=document.createElement("div");item.className="sequence-item";
       const label=document.createElement("div");label.textContent=(index+1)+". "+def.id+(assignment.rotated?" · rotated":"");
       def.assignment=assignment;label.appendChild(makeSliceMini(def));
       const controls=document.createElement("div");controls.className="sequence-controls";
-      const up=document.createElement("button");up.type="button";up.textContent="↑";up.disabled=index===0;up.addEventListener("click",()=>{selectedBoardSlices[key]=def.id;adjustSelectedSlice(key,"up");});
-      const down=document.createElement("button");down.type="button";down.textContent="↓";down.disabled=index===chosen.length-1;down.addEventListener("click",()=>{selectedBoardSlices[key]=def.id;adjustSelectedSlice(key,"down");});
+      const up=document.createElement("button");up.type="button";up.textContent="↑";up.title="Move "+def.id+" earlier";up.disabled=index===0;up.addEventListener("click",()=>moveAssemblySlice(key,def.id,-1));
+      const down=document.createElement("button");down.type="button";down.textContent="↓";down.title="Move "+def.id+" later";down.disabled=index===chosen.length-1;down.addEventListener("click",()=>moveAssemblySlice(key,def.id,1));
       controls.append(up,down);item.append(label,controls);sequence.appendChild(item);
     });
-    select.value=selectedBoardSlices[key]||"";
-    const selectedIndex=chosen.findIndex(x=>x.id===selectedBoardSlices[key]);
-    ["Rotate","Up","Down","Remove"].forEach(action=>{const btn=document.getElementById("board"+action+suffix);if(btn)btn.disabled=selectedIndex<0||(action==="Up"&&selectedIndex===0)||(action==="Down"&&selectedIndex===chosen.length-1);});
-    hint.textContent=selectedIndex<0?"No slices assigned to this board.":"Selected "+selectedBoardSlices[key]+". Choose an action; the preview updates immediately.";
     if(!chosen.length){
-      const empty=document.createElement("p");empty.className="small";empty.textContent="No slices allocated yet. Assign slices above to build this board.";sequence.appendChild(empty);
-      svg.setAttribute("viewBox","0 0 520 160");const t=document.createElementNS("http://www.w3.org/2000/svg","text");t.setAttribute("x","260");t.setAttribute("y","84");t.setAttribute("text-anchor","middle");t.setAttribute("fill","#777");t.textContent="Finished board preview will appear here";svg.appendChild(t);note.textContent="Allocate slices to see the end-grain face.";continue;
+      const empty=document.createElement("p");empty.className="small";empty.textContent="No slices allocated yet. Assign slices above to build this board.";
+      sequence.appendChild(empty);svg.setAttribute("viewBox","0 0 520 160");
+      const t=document.createElementNS("http://www.w3.org/2000/svg","text");t.setAttribute("x","260");t.setAttribute("y","84");t.setAttribute("text-anchor","middle");t.setAttribute("fill","#777");t.textContent="Finished board preview will appear here";svg.appendChild(t);
+      note.textContent="Allocate slices to see the end-grain face.";continue;
     }
     const NS="http://www.w3.org/2000/svg",pad=24,gap=0.15;
-    const finishedWidth=Math.min(...chosen.map(x=>x.width)),finishedLength=chosen.reduce((n,x)=>n+x.thickness,0),boardThickness=chosen[0].length;
-    const scale=Math.min(5,620/finishedWidth,440/finishedLength),boardW=finishedWidth*scale,boardH=finishedLength*scale;
-    svg.setAttribute("viewBox","0 0 "+(boardW+pad*2)+" "+(boardH+pad*2+34));
+    // The finished face uses one common width: the narrowest allocated slice.
+    // Wider slices are shown with equal material removed from both long edges.
+    const finishedWidth=Math.min(...chosen.map(x=>x.width));
+    const finishedLength=chosen.reduce((n,x)=>n+x.thickness,0);
+    const boardThickness=chosen[0].length;
+    const scale=Math.min(5,620/finishedWidth,440/finishedLength);
+    const boardW=finishedWidth*scale,boardH=finishedLength*scale;
+    const svgW=boardW+pad*2,svgH=boardH+pad*2+34;
+    svg.setAttribute("viewBox","0 0 "+svgW+" "+svgH);
     let y=pad;
     chosen.forEach(def=>{
-      const assignment=sliceAssignments.get(def.id)||{rotated:false},source=assignment.rotated?[...def.strips].reverse():def.strips;
-      const trim=(def.width-finishedWidth)/2;let sourceX=0;
+      const assignment=sliceAssignments.get(def.id)||{rotated:false};
+      const source=assignment.rotated?[...def.strips].reverse():def.strips;
+      const trim=(def.width-finishedWidth)/2;
+      let sourceX=0;
       source.forEach(st=>{
-        const visibleStart=Math.max(sourceX,trim),visibleEnd=Math.min(sourceX+st.width,trim+finishedWidth);
+        const segStart=sourceX,segEnd=sourceX+st.width;
+        const visibleStart=Math.max(segStart,trim),visibleEnd=Math.min(segEnd,trim+finishedWidth);
         if(visibleEnd>visibleStart){
-          const rect=document.createElementNS(NS,"rect");rect.setAttribute("x",pad+(visibleStart-trim)*scale);rect.setAttribute("y",y);rect.setAttribute("width",(visibleEnd-visibleStart)*scale);rect.setAttribute("height",def.thickness*scale);
-          rect.setAttribute("fill",st.color);rect.setAttribute("stroke",def.id===selectedBoardSlices[key]?"#e06b19":"#29231d");rect.setAttribute("stroke-width",def.id===selectedBoardSlices[key]?"3":"0.7");rect.classList.add("finished-slice");rect.addEventListener("click",()=>selectBoardSlice(key,def.id));svg.appendChild(rect);
+          const x=pad+(visibleStart-trim)*scale,w=(visibleEnd-visibleStart)*scale,h=def.thickness*scale;
+          const rect=document.createElementNS(NS,"rect");
+          rect.setAttribute("x",x);rect.setAttribute("y",y);rect.setAttribute("width",w);rect.setAttribute("height",h);
+          rect.setAttribute("fill",st.color);rect.setAttribute("stroke","#29231d");rect.setAttribute("stroke-width","0.7");svg.appendChild(rect);
         }
-        sourceX+=st.width;
+        sourceX=segEnd;
       });
-      const row=document.createElementNS(NS,"rect");row.setAttribute("x",pad);row.setAttribute("y",y);row.setAttribute("width",boardW);row.setAttribute("height",def.thickness*scale);row.setAttribute("fill","none");row.setAttribute("stroke",def.id===selectedBoardSlices[key]?"#e06b19":"#29231d");row.setAttribute("stroke-width",def.id===selectedBoardSlices[key]?"3":"0.8");row.classList.add("finished-slice");row.addEventListener("click",()=>selectBoardSlice(key,def.id));svg.appendChild(row);
+      const rowLine=document.createElementNS(NS,"rect");rowLine.setAttribute("x",pad);rowLine.setAttribute("y",y);rowLine.setAttribute("width",boardW);rowLine.setAttribute("height",def.thickness*scale);rowLine.setAttribute("fill","none");rowLine.setAttribute("stroke","#29231d");rowLine.setAttribute("stroke-width","0.8");svg.appendChild(rowLine);
       y+=def.thickness*scale+gap;
     });
     const outline=document.createElementNS(NS,"rect");outline.setAttribute("x",pad);outline.setAttribute("y",pad);outline.setAttribute("width",boardW);outline.setAttribute("height",boardH);outline.setAttribute("fill","none");outline.setAttribute("stroke","#29231d");outline.setAttribute("stroke-width","2");svg.appendChild(outline);
     const label=document.createElementNS(NS,"text");label.setAttribute("x",pad+boardW/2);label.setAttribute("y",pad+boardH+19);label.setAttribute("text-anchor","middle");label.setAttribute("font-size","12");label.setAttribute("fill","#333");label.textContent=fmt(finishedWidth)+" × "+fmt(finishedLength)+" mm face";svg.appendChild(label);
-    const trimEach=(Math.max(...chosen.map(x=>x.width))-finishedWidth)/2;
-    note.textContent="End-grain face: "+fmt(finishedWidth)+" × "+fmt(finishedLength)+" mm; thickness "+fmt(boardThickness)+" mm. Wider slices are symmetrically trimmed by up to "+fmt(trimEach)+" mm per edge. Click a row to select it.";
+    const maxSourceWidth=Math.max(...chosen.map(x=>x.width)),trimEach=(maxSourceWidth-finishedWidth)/2;
+    const thicknesses=[...new Set(chosen.map(x=>x.thickness))];
+    note.textContent="Finished end-grain face: "+fmt(finishedWidth)+" mm wide × "+fmt(finishedLength)+" mm long × "+fmt(boardThickness)+" mm thick. Wider source slices are symmetrically trimmed to the narrowest allocated width; up to "+fmt(trimEach)+" mm is removed from each edge of the widest slice. Row heights follow each source panel's actual strip thickness. Saw kerf is included in the available-slice count, not added between assembled slices.";
   }
-}>
+}
+function updateSliceAllocationSummary(){
+  const currentIds=new Set();
+  document.querySelectorAll("#sliceLists .slice-tag").forEach(tag=>{const id=tag.querySelector("strong")?.textContent?.split(" · ")[0];if(id)currentIds.add(id);});
+  for(const id of sliceAssignments.keys())if(!currentIds.has(id))sliceAssignments.delete(id);
+  const counts={board1:0,board2:0,unused:0},rotations={board1:0,board2:0};
+  sliceAssignments.forEach(a=>{counts[a.board]=(counts[a.board]||0)+1;if(a.rotated&&a.board!=="unused")rotations[a.board]++;});
+  const el=document.getElementById("sliceAllocationSummary");
+  el.textContent="Allocation: Board 1 — "+counts.board1+" slices ("+rotations.board1+" rotated) · Board 2 — "+counts.board2+" slices ("+rotations.board2+" rotated) · Unused — "+counts.unused+".";
+}
+function updateSliceInventory(){
+  const host=document.getElementById("sliceInventory");
+  if(!dualPanelMode){host.style.display="none";return;}
+  const a=inputs();
+  const validA=a.strips.every(x=>x.name&&Number.isFinite(x.width)&&x.width>0)&&a.panel_length>0&&a.cut_length>0&&a.kerf>=0&&a.strip_thickness>0;
+  const bLength=Number(document.getElementById("panelLengthB").value), bThickness=Number(document.getElementById("stripThicknessB").value);
+  const bWidth=stripsB.reduce((sum,x)=>sum+Number(x.width),0);
+  const validB=stripsB.length>0&&stripsB.every(x=>getSpecies(x.speciesId)&&Number.isFinite(Number(x.width))&&Number(x.width)>0)&&bLength>0&&bThickness>0;
+  if(!validA||!validB||![a.panel_length,a.cut_length,a.kerf,a.strip_thickness,bLength,bThickness,bWidth].every(Number.isFinite)){host.style.display="none";return;}
+  const A=calculateSlices("A",a.panel_length,a.cut_length,a.kerf,a.strips.reduce((n,x)=>n+x.width,0),a.strip_thickness);
+  const B=calculateSlices("B",bLength,a.cut_length,a.kerf,bWidth,bThickness);
+  document.getElementById("sliceSummary").innerHTML="";
+  [A,B].forEach(x=>{const tr=document.createElement("tr");[ "Panel "+x.source,String(x.count),fmt(a.cut_length)+" × "+fmt(x.source==="A"?A.slices[0]?.width??a.strips.reduce((n,y)=>n+y.width,0):bWidth)+" × "+fmt(x.source==="A"?a.strip_thickness:bThickness)+" mm",fmt(x.remainder)+" mm" ].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td);});document.getElementById("sliceSummary").appendChild(tr);});
+  const lists=document.getElementById("sliceLists");lists.innerHTML="";
+  [A,B].forEach(x=>{const section=document.createElement("div");section.className="slice-source";const h=document.createElement("h3");h.textContent="Panel "+x.source+" · "+x.count+" slices";section.appendChild(h);const tags=document.createElement("div");tags.className="slice-tags";x.slices.forEach(slice=>{
+    if(!sliceAssignments.has(slice.id))sliceAssignments.set(slice.id,{board:"unused",rotated:false});
+    const assignment=sliceAssignments.get(slice.id);
+    const tag=document.createElement("div");tag.className="slice-tag";tag.title="Slice "+slice.id+" · "+fmt(slice.length)+" × "+fmt(slice.width)+" × "+fmt(slice.thickness)+" mm";
+    const title=document.createElement("strong");title.textContent=slice.id+" · "+fmt(slice.length)+" × "+fmt(slice.width)+" × "+fmt(slice.thickness)+" mm";tag.appendChild(title);
+    const select=document.createElement("select");select.setAttribute("aria-label","Allocate slice "+slice.id);[["unused","Unused"],["board1","Board 1"],["board2","Board 2"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;select.appendChild(option);});select.value=assignment.board;
+    select.addEventListener("change",()=>{assignment.board=select.value;syncSliceOrders();updateSliceAllocationSummary();renderAssemblyViews();});tag.appendChild(select);
+    const rotate=document.createElement("label");const check=document.createElement("input");check.type="checkbox";check.checked=assignment.rotated;check.setAttribute("aria-label","Rotate slice "+slice.id+" by 180 degrees");check.addEventListener("change",()=>{assignment.rotated=check.checked;updateSliceAllocationSummary();renderAssemblyViews();});rotate.append(check,document.createTextNode("Rotate 180°"));tag.appendChild(rotate);
+    tags.appendChild(tag);
+  });if(!x.count){const empty=document.createElement("p");empty.className="small";empty.textContent="No complete slices can be cut with the current settings.";section.appendChild(empty);}section.appendChild(tags);lists.appendChild(section);});
+  syncSliceOrders();
+  updateSliceAllocationSummary();
+  renderAssemblyViews();
+  host.style.display="block";
+}
+function updatePreview(){
+  const data=inputs();
+  updateSliceInventory();
+  const invalid=data.strips.some(s=>!s.name||!Number.isFinite(s.width)||s.width<=0)||
+    !Number.isFinite(data.panel_length)||data.panel_length<=0||!Number.isFinite(data.strip_thickness)||data.strip_thickness<=0||
+    !Number.isFinite(data.cut_length)||data.cut_length<=0||!Number.isFinite(data.kerf)||data.kerf<0;
+  if(invalid){showError("Please give every species a name and enter positive strip widths, positive panel/cut/thickness values, and a non-negative kerf.");return;}
+  warning.style.display="none";
+  try {
+    const panelWidth = data.strips.reduce((sum, strip) => sum + strip.width, 0);
+    const sections = Math.max(0, Math.floor((data.panel_length + data.kerf) / (data.cut_length + data.kerf)));
+    const totalKerf = Math.max(0, sections - 1) * data.kerf;
+    const leftover = data.panel_length - (sections * data.cut_length + totalKerf);
+    if (!Number.isFinite(panelWidth) || !Number.isFinite(leftover)) throw new Error("These dimensions are too large to calculate.");
+    draw({panel_width: panelWidth, sections, total_kerf: totalKerf, leftover});
+  } catch(err) { showError(err.message || "Could not calculate the preview."); }
+}
+function draw(r){
+  const data=inputs(), panelLength=data.panel_length, panelWidth=r.panel_width, n=r.sections;
+  const thickness=data.strip_thickness, boardDepth=n*thickness;
+  const margin=20, titleH=30, bottomH=32, gap=42;
+  const drawingEl=document.querySelector(".drawing");
+  const availableWidth=Math.max(240,drawingEl.clientWidth-24);
+  const combinedWidth=panelLength+gap+panelWidth;
+  const maxDrawingHeight=Math.max(panelWidth,boardDepth,1);
+  const stacked=availableWidth<640;
+  const usableWidth=Math.max(180,availableWidth-margin*2);
+  const scale=Math.min(2.2,usableWidth/(stacked?Math.max(panelLength,panelWidth):combinedWidth),360/maxDrawingHeight);
+  const leftW=panelLength*scale, leftH=panelWidth*scale, rightW=panelWidth*scale, rightH=boardDepth*scale;
+  const leftX=margin, rightX=stacked?margin:leftX+leftW+gap*scale;
+  const topY=margin+titleH;
+  const rightTopY=stacked?topY+leftH+bottomH+titleH+12:topY;
+  const svgW=stacked?Math.max(leftW,rightW)+margin*2:margin*2+combinedWidth*scale;
+  const svgH=stacked?rightTopY+rightH+bottomH+margin:margin+titleH+Math.max(leftH,rightH)+bottomH+margin;
+  board.setAttribute("viewBox",`0 0 ${svgW} ${svgH}`);board.setAttribute("width","100%");board.removeAttribute("height");board.innerHTML="";
+  const NS="http://www.w3.org/2000/svg";
+  function node(tag,attrs,text){const el=document.createElementNS(NS,tag);Object.entries(attrs||{}).forEach(([k,v])=>el.setAttribute(k,v));if(text!==undefined)el.textContent=text;board.appendChild(el);return el;}
+  node("text",{x:leftX,y:22,"font-size":15,"font-weight":"600",fill:"#27231f"},"1. Original laminated panel");
+  node("text",{x:rightX,y:stacked?rightTopY-titleH+2:22,"font-size":15,"font-weight":"600",fill:"#27231f"},"2. Finished end-grain layout");
+  let y=topY;
+  for(const strip of data.strips){const h=strip.width*scale;node("rect",{x:leftX,y,width:leftW,height:h,fill:strip.color,stroke:"#29231d","stroke-width":0.8});y+=h;}
+  node("rect",{x:leftX,y:topY,width:leftW,height:leftH,fill:"none",stroke:"#222","stroke-width":1.5});
+  node("text",{x:leftX,y:topY+leftH+18,"font-size":11,fill:"#333"},`Panel: ${fmt(panelLength)} × ${fmt(panelWidth)} mm`);
+  for(let row=0;row<n;row++){
+    let x=rightX;let order=data.strips.map((_,i)=>i);if(data.reverse_alternate&&row%2===1)order.reverse();
+    for(const idx of order){const strip=data.strips[idx],w=strip.width*scale;node("rect",{x,y:rightTopY+row*thickness*scale,width:w,height:thickness*scale,fill:strip.color,stroke:"#29231d","stroke-width":0.8});x+=w;}
+  }
+  if(n>0)node("rect",{x:rightX,y:rightTopY,width:rightW,height:rightH,fill:"none",stroke:"#222","stroke-width":1.5});
+  node("text",{x:rightX,y:rightTopY+rightH+18,"font-size":11,fill:"#333"},`Board footprint: ${fmt(panelWidth)} × ${fmt(boardDepth)} mm`);
+  dimensions.innerHTML="";
+  addDimension("Finished board footprint (model)",`${fmt(panelWidth)} × ${fmt(boardDepth)} mm`);
+  addDimension("Board thickness (model)",`${fmt(data.cut_length)} mm`);
+  data.strips.forEach(s=>addDimension(`${s.name} width`,`${fmt(s.width)} mm`));
+  addDimension("Total laminate width",`${fmt(panelWidth)} mm`);
+  addDimension("Number of intact sections used",`${n}`);
+  addDimension("Starting panel length",`${fmt(data.panel_length)} mm`);
+  addDimension("Cross-cut length (finished board thickness)",`${fmt(data.cut_length)} mm`);
+  addDimension("Saw kerf per cut",`${fmt(data.kerf)} mm`);
+  addDimension("Total kerf between sections",`${fmt(r.total_kerf)} mm`);
+  addDimension("Remaining panel length",`${fmt(r.leftover)} mm`);
+  statusEl.textContent=`${data.strips.length} strips · laminate width ${fmt(panelWidth)} mm · ${n} usable sections · ${fmt(r.leftover)} mm remaining`;
+}
+document.getElementById("addSpecies").addEventListener("click",()=>{const id=nextSpeciesId++;species.push({id,name:"New wood",color:"#a88b64"});renderSpecies();renderStripInputs();renderPanelBInputs();updatePanelBPreview();});
+document.getElementById("add").addEventListener("click",()=>{if(!species.length){showError("Add a wood species before adding a strip.");return;}strips.push({speciesId:species[0].id,width:"20"});renderStripInputs();updatePreview();});
+document.getElementById("reset").addEventListener("click",()=>{species=initialSpecies.map(s=>({...s}));strips=initialStrips.map(s=>({...s}));nextSpeciesId=4;document.getElementById("panelLength").value="300";document.getElementById("stripThickness").value="30";document.getElementById("cutLength").value="40";document.getElementById("kerf").value="3";document.getElementById("reverse").checked=true;stripsB=[{speciesId:2,width:"25"},{speciesId:1,width:"25"},{speciesId:3,width:"25"}];document.getElementById("panelLengthB").value="300";document.getElementById("stripThicknessB").value="30";renderSpecies();renderStripInputs();renderPanelBInputs();updatePreview();updatePanelBPreview();});
+["panelLength","stripThickness","cutLength","kerf","reverse"].forEach(id=>{document.getElementById(id).addEventListener("input",scheduleUpdate);document.getElementById(id).addEventListener("change",scheduleUpdate);});
+document.getElementById("modeToggle").addEventListener("click",()=>{
+  dualPanelMode=!dualPanelMode;
+  document.getElementById("panelBControls").style.display=dualPanelMode?"block":"none";
+  document.getElementById("panelBPreview").style.display=dualPanelMode?"block":"none";
+  document.getElementById("modeToggle").textContent=dualPanelMode?"Return to Standard Mode":"Enable Dual Panel Mode";
+  document.getElementById("modeStatus").textContent=dualPanelMode?"Dual Panel Mode":"Standard mode";
+  if(dualPanelMode){updatePanelBPreview();updateSliceInventory();}else{updateSliceInventory();}
+});
+document.getElementById("addB").addEventListener("click",()=>{if(!species.length){showError("Add a wood species before adding a Panel B strip.");return;}stripsB.push({speciesId:species[0].id,width:"20"});renderPanelBInputs();updatePanelBPreview();});
+["panelLengthB","stripThicknessB"].forEach(id=>document.getElementById(id).addEventListener("input",schedulePanelBUpdate));
+document.getElementById("export").addEventListener("click",()=>{
+  try {
+    const clone = board.cloneNode(true);
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    const source = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
+    const blob = new Blob([source], {type:"image/svg+xml;charset=utf-8"});
+    const url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = "woodboard_preview.svg"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  } catch(err) { showError(err.message || "Could not export SVG."); }
+});
+renderSpecies();renderStripInputs();renderPanelBInputs();updatePreview();updatePanelBPreview();
+window.addEventListener("resize",scheduleUpdate);
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
