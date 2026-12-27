@@ -271,10 +271,10 @@ function renderAssemblyViews(){
     sequence.innerHTML="";svg.innerHTML="";
     const chosen=sliceOrders[key].map(id=>byId.get(id)).filter(Boolean);
     chosen.forEach((def,index)=>{
-      const assignment=sliceAssignments.get(def.id)||{rotated:false};def.assignment=assignment;
+      const assignment=sliceAssignments.get(def.id)||{rotated:false};
       const item=document.createElement("div");item.className="sequence-item";
       const label=document.createElement("div");label.textContent=(index+1)+". "+def.id+(assignment.rotated?" · rotated":"");
-      label.appendChild(makeSliceMini(def));
+      def.assignment=assignment;label.appendChild(makeSliceMini(def));
       const controls=document.createElement("div");controls.className="sequence-controls";
       const up=document.createElement("button");up.type="button";up.textContent="↑";up.title="Move "+def.id+" earlier";up.disabled=index===0;up.addEventListener("click",()=>moveAssemblySlice(key,def.id,-1));
       const down=document.createElement("button");down.type="button";down.textContent="↓";down.title="Move "+def.id+" later";down.disabled=index===chosen.length-1;down.addEventListener("click",()=>moveAssemblySlice(key,def.id,1));
@@ -282,25 +282,35 @@ function renderAssemblyViews(){
     });
     if(!chosen.length){
       const empty=document.createElement("p");empty.className="small";empty.textContent="No slices allocated yet. Assign slices above to build this board.";
-      sequence.appendChild(empty);svg.setAttribute("viewBox","0 0 520 150");const t=document.createElementNS("http://www.w3.org/2000/svg","text");t.setAttribute("x","260");t.setAttribute("y","78");t.setAttribute("text-anchor","middle");t.setAttribute("fill","#777");t.textContent="No slices allocated";svg.appendChild(t);note.textContent="Allocate slices to see the finished-board face.";continue;
+      sequence.appendChild(empty);svg.setAttribute("viewBox","0 0 520 160");
+      const t=document.createElementNS("http://www.w3.org/2000/svg","text");t.setAttribute("x","260");t.setAttribute("y","84");t.setAttribute("text-anchor","middle");t.setAttribute("fill","#777");t.textContent="Finished board preview will appear here";svg.appendChild(t);
+      note.textContent="Allocate slices to see the end-grain face.";continue;
     }
-    const NS="http://www.w3.org/2000/svg",gap=3,tileW=58,tileH=150,pad=12;
-    const totalW=chosen.length*tileW+(chosen.length-1)*gap,svgW=Math.max(260,totalW+pad*2),svgH=tileH+pad*2+28;
+    const NS="http://www.w3.org/2000/svg",pad=18,gap=1;
+    const maxWidth=Math.max(...chosen.map(x=>x.width)),rowHeights=chosen.map(x=>x.thickness);
+    const maxHeight=chosen.reduce((n,x)=>n+x.thickness,0);
+    const scale=Math.min(5,620/maxWidth,440/maxHeight);
+    const boardW=maxWidth*scale,boardH=maxHeight*scale,svgW=boardW+pad*2,svgH=boardH+pad*2+25;
     svg.setAttribute("viewBox","0 0 "+svgW+" "+svgH);
-    const bg=document.createElementNS(NS,"rect");bg.setAttribute("x",pad);bg.setAttribute("y",pad);bg.setAttribute("width",totalW);bg.setAttribute("height",tileH);bg.setAttribute("fill","#eee9e2");bg.setAttribute("stroke","#4c4037");bg.setAttribute("stroke-width","2");svg.appendChild(bg);
+    let y=pad;
     chosen.forEach((def,i)=>{
       const assignment=sliceAssignments.get(def.id)||{rotated:false};
-      const x=pad+i*(tileW+gap),strips=assignment.rotated?[...def.strips].reverse():def.strips;
-      const sum=strips.reduce((n,st)=>n+st.width,0)||1;let y=pad;
-      strips.forEach(st=>{
-        const h=tileH*st.width/sum,rect=document.createElementNS(NS,"rect");
-        rect.setAttribute("x",x);rect.setAttribute("y",y);rect.setAttribute("width",tileW);rect.setAttribute("height",h);rect.setAttribute("fill",st.color);rect.setAttribute("stroke","#29231d");rect.setAttribute("stroke-width","0.8");svg.appendChild(rect);y+=h;
+      const rowW=def.width*scale,x0=pad+(boardW-rowW)/2;
+      const ordered=assignment.rotated?[...def.strips].reverse():def.strips;
+      const sum=ordered.reduce((n,st)=>n+st.width,0)||1;
+      let x=x0;
+      ordered.forEach(st=>{
+        const w=rowW*st.width/sum,rect=document.createElementNS(NS,"rect");
+        rect.setAttribute("x",x);rect.setAttribute("y",y);rect.setAttribute("width",w);rect.setAttribute("height",def.thickness*scale);
+        rect.setAttribute("fill",st.color);rect.setAttribute("stroke","#29231d");rect.setAttribute("stroke-width","0.8");svg.appendChild(rect);x+=w;
       });
-      const id=document.createElementNS(NS,"text");id.setAttribute("x",x+tileW/2);id.setAttribute("y",pad+tileH+17);id.setAttribute("text-anchor","middle");id.setAttribute("font-size","10");id.setAttribute("fill","#333");id.textContent=def.id;svg.appendChild(id);
+      const rowLine=document.createElementNS(NS,"rect");rowLine.setAttribute("x",x0);rowLine.setAttribute("y",y);rowLine.setAttribute("width",rowW);rowLine.setAttribute("height",def.thickness*scale);rowLine.setAttribute("fill","none");rowLine.setAttribute("stroke","#29231d");rowLine.setAttribute("stroke-width","0.8");svg.appendChild(rowLine);
+      y+=def.thickness*scale+gap;
     });
-    const usedSources=[...new Set(chosen.map(x=>x.source))];
-    const widths=usedSources.map(src=>{const d=chosen.find(x=>x.source===src);return src+": "+fmt(d.width)+" mm";}).join(" · ");
-    note.textContent="Schematic end-grain face showing the wood-strip colour arrangement of each slice in assembly order. "+widths+". Rotation reverses the strip order. Final dimensions and exact grain orientation will be calculated in the finished-board stage.";
+    const outline=document.createElementNS(NS,"rect");outline.setAttribute("x",pad);outline.setAttribute("y",pad);outline.setAttribute("width",boardW);outline.setAttribute("height",boardH);outline.setAttribute("fill","none");outline.setAttribute("stroke","#29231d");outline.setAttribute("stroke-width","2");svg.appendChild(outline);
+    const label=document.createElementNS(NS,"text");label.setAttribute("x",pad+boardW/2);label.setAttribute("y",pad+boardH+18);label.setAttribute("text-anchor","middle");label.setAttribute("font-size","12");label.setAttribute("fill","#333");label.textContent=fmt(maxWidth)+" × "+fmt(maxHeight)+" mm (schematic)";svg.appendChild(label);
+    const sourceWidths=[...new Set(chosen.map(x=>x.width))];
+    note.textContent="End-grain face: each horizontal row represents one cross-cut slice, with the wood strips shown across its width. "+chosen.length+" slices · "+fmt(maxWidth)+" mm maximum width · "+fmt(maxHeight)+" mm modelled height. "+(sourceWidths.length>1?"Source panels have different widths; rows are centred to show the mismatch. ":"") +"180° rotation reverses the wood-strip order within a slice.";
   }
 }
 function updateSliceAllocationSummary(){
