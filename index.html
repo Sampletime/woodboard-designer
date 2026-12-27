@@ -120,7 +120,8 @@ let strips = initialStrips.map(s=>({...s}));
 let nextSpeciesId = 4;
 let debounce = null;
 let panelBDebounce = null;
-let dualPanelMode = false;\nconst sliceAssignments = new Map();
+let dualPanelMode = false;
+const sliceAssignments = new Map();
 let stripsB = [{speciesId:2,width:"25"},{speciesId:1,width:"25"},{speciesId:3,width:"25"}];
 function getSpecies(id) { return species.find(s=>s.id===Number(id)); }
 function renderSpecies() {
