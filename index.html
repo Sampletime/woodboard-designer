@@ -50,6 +50,12 @@ td:last-child,th:last-child { text-align:right; white-space:nowrap; }
 .library-table td:last-child,.library-table th:last-child { text-align:left; }
 .library-table input[type=text] { padding:7px; }
 .library-table input[type=color] { min-width:48px; }
+.slice-lists { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:12px; }
+.slice-source { border:1px solid var(--line); border-radius:8px; padding:10px; min-width:0; }
+.slice-source h3 { margin:0 0 8px; }
+.slice-tags { display:flex; flex-wrap:wrap; gap:6px; }
+.slice-tag { border:1px solid var(--line); border-radius:6px; padding:5px 8px; background:#f7f5f2; font-size:12px; font-variant-numeric:tabular-nums; }
+@media (max-width:620px) { .slice-lists { grid-template-columns:minmax(0,1fr); } }
 footer { margin-top:12px; color:#6d665f; font-size:11px; line-height:1.4; }
 @media (max-width:1000px) { main { grid-template-columns:minmax(0,1fr); } }
 @media (max-width:520px) { header { padding:16px; } main { padding:8px; gap:8px; } .panel { padding:11px; } .strip-head,.strip-row { grid-template-columns:minmax(70px,1fr) 58px 25px 25px 52px; gap:4px; } }
@@ -85,7 +91,8 @@ footer { margin-top:12px; color:#6d665f; font-size:11px; line-height:1.4; }
   <div class="preview-head"><div><h2>Live board preview</h2><div id="status">Preparing preview…</div></div></div>
   <div id="warning"></div>
   <div class="drawing"><svg id="board" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Original laminated glue-up on the left and finished end-grain board on the right"></svg></div>
-  <section id="panelBPreview" style="display:none;margin-top:18px"><h2>Source panel B preview</h2><div id="statusB" class="small"></div><div class="drawing"><svg id="boardB" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Panel B striped source panel"></svg></div><div class="small" id="dimensionsB"></div></section><div class="table-wrap"><h3>Calculated dimensions and material use</h3><table><thead><tr><th>Measurement</th><th>Calculated value</th></tr></thead><tbody id="dimensions"></tbody></table></div>
+  <section id="panelBPreview" style="display:none;margin-top:18px"><h2>Source panel B preview</h2><div id="statusB" class="small"></div><div class="drawing"><svg id="boardB" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Panel B striped source panel"></svg></div><div class="small" id="dimensionsB"></div></section><section id="sliceInventory" style="display:none;margin-top:18px"><h2>Stage 2 · Slice inventory</h2><p class="small">Each cross-cut section is listed as a separate physical slice. IDs are unique within their source panel. Allocation to finished boards will be added in Stage 3.</p><div class="table-wrap"><table><thead><tr><th>Source</th><th>Available slices</th><th>Slice size (L × W × T)</th><th>End remainder</th></tr></thead><tbody id="sliceSummary"></tbody></table></div><div id="sliceLists" class="slice-lists"></div></section>
+  <div class="table-wrap"><h3>Calculated dimensions and material use</h3><table><thead><tr><th>Measurement</th><th>Calculated value</th></tr></thead><tbody id="dimensions"></tbody></table></div>
 </section>
 </main>
 <script>
@@ -164,6 +171,7 @@ function renderPanelBInputs(){
 }
 function schedulePanelBUpdate(){clearTimeout(panelBDebounce);panelBDebounce=setTimeout(updatePanelBPreview,120);}
 function updatePanelBPreview(){
+  if(dualPanelMode)updateSliceInventory();
   const data=stripsB.map(s=>({species:getSpecies(s.speciesId),width:Number(s.width)}));
   const length=Number(document.getElementById("panelLengthB").value), thickness=Number(document.getElementById("stripThicknessB").value);
   const valid=data.length && data.every(x=>x.species && Number.isFinite(x.width)&&x.width>0) && Number.isFinite(length)&&length>0 && Number.isFinite(thickness)&&thickness>0;
@@ -190,8 +198,31 @@ function showError(message) { warning.style.display="block";warning.textContent=
 function scheduleUpdate(){clearTimeout(debounce);debounce=setTimeout(updatePreview,120);}
 function fmt(n){return Number(n.toFixed(3)).toString();}
 function addDimension(label,value){const tr=document.createElement("tr"),td1=document.createElement("td"),td2=document.createElement("td");td1.textContent=label;td2.textContent=value;tr.append(td1,td2);dimensions.appendChild(tr);}
+function calculateSlices(source,length,cut,kerf,width,thickness){
+  const count=Math.max(0,Math.floor((length+kerf)/(cut+kerf)));
+  const remainder=length-(count*cut+Math.max(0,count-1)*kerf);
+  return {source,count,remainder,slices:Array.from({length:count},(_,i)=>({id:source+String(i+1).padStart(2,"0"),source,index:i+1,length:cut,width,thickness}))};
+}
+function updateSliceInventory(){
+  const host=document.getElementById("sliceInventory");
+  if(!dualPanelMode){host.style.display="none";return;}
+  const a=inputs();
+  const validA=a.strips.every(x=>x.name&&Number.isFinite(x.width)&&x.width>0)&&a.panel_length>0&&a.cut_length>0&&a.kerf>=0&&a.strip_thickness>0;
+  const bLength=Number(document.getElementById("panelLengthB").value), bThickness=Number(document.getElementById("stripThicknessB").value);
+  const bWidth=stripsB.reduce((sum,x)=>sum+Number(x.width),0);
+  const validB=stripsB.length>0&&stripsB.every(x=>getSpecies(x.speciesId)&&Number.isFinite(Number(x.width))&&Number(x.width)>0)&&bLength>0&&bThickness>0;
+  if(!validA||!validB||![a.panel_length,a.cut_length,a.kerf,a.strip_thickness,bLength,bThickness,bWidth].every(Number.isFinite)){host.style.display="none";return;}
+  const A=calculateSlices("A",a.panel_length,a.cut_length,a.kerf,a.strips.reduce((n,x)=>n+x.width,0),a.strip_thickness);
+  const B=calculateSlices("B",bLength,a.cut_length,a.kerf,bWidth,bThickness);
+  document.getElementById("sliceSummary").innerHTML="";
+  [A,B].forEach(x=>{const tr=document.createElement("tr");[ "Panel "+x.source,String(x.count),fmt(a.cut_length)+" × "+fmt(x.slices[0]?.width||0)+" × "+fmt(x.slices[0]?.thickness||0)+" mm",fmt(x.remainder)+" mm" ].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td);});document.getElementById("sliceSummary").appendChild(tr);});
+  const lists=document.getElementById("sliceLists");lists.innerHTML="";
+  [A,B].forEach(x=>{const section=document.createElement("div");section.className="slice-source";const h=document.createElement("h3");h.textContent="Panel "+x.source+" · "+x.count+" slices";section.appendChild(h);const tags=document.createElement("div");tags.className="slice-tags";x.slices.forEach(slice=>{const tag=document.createElement("span");tag.className="slice-tag";tag.textContent=slice.id;tag.title="Slice "+slice.id+" · "+fmt(slice.length)+" × "+fmt(slice.width)+" × "+fmt(slice.thickness)+" mm";tags.appendChild(tag);});if(!x.count){const empty=document.createElement("p");empty.className="small";empty.textContent="No complete slices can be cut with the current settings.";section.appendChild(empty);}section.appendChild(tags);lists.appendChild(section);});
+  host.style.display="block";
+}
 function updatePreview(){
   const data=inputs();
+  updateSliceInventory();
   const invalid=data.strips.some(s=>!s.name||!Number.isFinite(s.width)||s.width<=0)||
     !Number.isFinite(data.panel_length)||data.panel_length<=0||!Number.isFinite(data.strip_thickness)||data.strip_thickness<=0||
     !Number.isFinite(data.cut_length)||data.cut_length<=0||!Number.isFinite(data.kerf)||data.kerf<0;
@@ -261,7 +292,7 @@ document.getElementById("modeToggle").addEventListener("click",()=>{
   document.getElementById("panelBPreview").style.display=dualPanelMode?"block":"none";
   document.getElementById("modeToggle").textContent=dualPanelMode?"Return to Standard Mode":"Enable Dual Panel Mode";
   document.getElementById("modeStatus").textContent=dualPanelMode?"Dual Panel Mode":"Standard mode";
-  if(dualPanelMode)updatePanelBPreview();
+  if(dualPanelMode){updatePanelBPreview();updateSliceInventory();}else{updateSliceInventory();}
 });
 document.getElementById("addB").addEventListener("click",()=>{if(!species.length){showError("Add a wood species before adding a Panel B strip.");return;}stripsB.push({speciesId:species[0].id,width:"20"});renderPanelBInputs();updatePanelBPreview();});
 ["panelLengthB","stripThicknessB"].forEach(id=>document.getElementById(id).addEventListener("input",schedulePanelBUpdate));
