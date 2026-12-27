@@ -60,6 +60,23 @@ td:last-child,th:last-child { text-align:right; white-space:nowrap; }
 .slice-tag label { display:flex; align-items:center; gap:5px; color:#625c56; }
 .slice-tag input { margin:0; } 
 .slice-allocation-summary { margin-top:12px; padding:10px; border:1px solid var(--line); border-radius:8px; font-size:13px; }
+.assembly-board { margin-top:16px; border:1px solid var(--line); border-radius:9px; padding:12px; }
+.assembly-board h3 { margin:0 0 10px; }
+.assembly-views { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; }
+.assembly-view { min-width:0; border:1px solid #e7e2dd; border-radius:7px; padding:9px; }
+.assembly-view h4 { margin:0 0 8px; font-size:13px; }
+.sequence-list { display:grid; gap:6px; }
+.sequence-item { display:grid; grid-template-columns:1fr auto; align-items:center; gap:5px; border:1px solid var(--line); border-radius:6px; padding:6px; font-size:12px; }
+.sequence-item .slice-mini { display:flex; height:22px; min-width:0; border:1px solid #777; overflow:hidden; }
+.slice-mini span { min-width:2px; border-right:1px solid #3336; }
+.sequence-controls { display:flex; gap:3px; }
+.sequence-controls button { padding:4px 7px; }
+.physical-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.grid-slice { border:1px solid var(--line); border-radius:6px; padding:5px; min-width:0; font-size:11px; }
+.grid-slice .slice-mini { height:50px; display:flex; border:1px solid #777; overflow:hidden; margin-bottom:4px; }
+.grid-slice .slice-mini span { min-width:2px; border-right:1px solid #3336; }
+.grid-slice strong { display:block; overflow:hidden; text-overflow:ellipsis; }
+@media (max-width:760px) { .assembly-views { grid-template-columns:minmax(0,1fr); } }
 @media (max-width:620px) { .slice-lists { grid-template-columns:minmax(0,1fr); } }
 footer { margin-top:12px; color:#6d665f; font-size:11px; line-height:1.4; }
 @media (max-width:1000px) { main { grid-template-columns:minmax(0,1fr); } }
@@ -96,7 +113,9 @@ footer { margin-top:12px; color:#6d665f; font-size:11px; line-height:1.4; }
   <div class="preview-head"><div><h2>Live board preview</h2><div id="status">Preparing preview…</div></div></div>
   <div id="warning"></div>
   <div class="drawing"><svg id="board" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Original laminated glue-up on the left and finished end-grain board on the right"></svg></div>
-  <section id="panelBPreview" style="display:none;margin-top:18px"><h2>Source panel B preview</h2><div id="statusB" class="small"></div><div class="drawing"><svg id="boardB" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Panel B striped source panel"></svg></div><div class="small" id="dimensionsB"></div></section><section id="sliceInventory" style="display:none;margin-top:18px"><h2>Stage 2 · Slice inventory</h2><p class="small">Each cross-cut section is a separate physical slice. Assign each slice to Board 1, Board 2 or leave it unused. Rotate individual slices by 180° where required. Changes to source dimensions may change the available slice IDs.</p><div class="table-wrap"><table><thead><tr><th>Source</th><th>Available slices</th><th>Slice size (L × W × T)</th><th>End remainder</th></tr></thead><tbody id="sliceSummary"></tbody></table></div><div id="sliceLists" class="slice-lists"></div><div id="sliceAllocationSummary" class="slice-allocation-summary"></div></section>
+  <section id="panelBPreview" style="display:none;margin-top:18px"><h2>Source panel B preview</h2><div id="statusB" class="small"></div><div class="drawing"><svg id="boardB" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Panel B striped source panel"></svg></div><div class="small" id="dimensionsB"></div></section><section id="sliceInventory" style="display:none;margin-top:18px"><h2>Stage 2 · Slice inventory</h2><p class="small">Each cross-cut section is a separate physical slice. Assign each slice to Board 1, Board 2 or leave it unused. Rotate individual slices by 180° where required. Changes to source dimensions may change the available slice IDs.</p><div class="table-wrap"><table><thead><tr><th>Source</th><th>Available slices</th><th>Slice size (L × W × T)</th><th>End remainder</th></tr></thead><tbody id="sliceSummary"></tbody></table></div><div id="sliceLists" class="slice-lists"></div><div id="sliceAllocationSummary" class="slice-allocation-summary"></div>
+  <div class="assembly-board" id="assemblyBoard1"><h3>Board 1 assembly</h3><div class="assembly-views"><div class="assembly-view"><h4>Sequence view · use arrows to reorder</h4><div id="sequenceBoard1" class="sequence-list"></div></div><div class="assembly-view"><h4>Physical grid view · same order</h4><div id="gridBoard1" class="physical-grid"></div></div></div></div>
+  <div class="assembly-board" id="assemblyBoard2"><h3>Board 2 assembly</h3><div class="assembly-views"><div class="assembly-view"><h4>Sequence view · use arrows to reorder</h4><div id="sequenceBoard2" class="sequence-list"></div></div><div class="assembly-view"><h4>Physical grid view · same order</h4><div id="gridBoard2" class="physical-grid"></div></div></div></div></section>
   <div class="table-wrap"><h3>Calculated dimensions and material use</h3><table><thead><tr><th>Measurement</th><th>Calculated value</th></tr></thead><tbody id="dimensions"></tbody></table></div>
 </section>
 </main>
@@ -122,6 +141,7 @@ let debounce = null;
 let panelBDebounce = null;
 let dualPanelMode = false;
 const sliceAssignments = new Map();
+const sliceOrders = {board1:[],board2:[]};
 let stripsB = [{speciesId:2,width:"25"},{speciesId:1,width:"25"},{speciesId:3,width:"25"}];
 function getSpecies(id) { return species.find(s=>s.id===Number(id)); }
 function renderSpecies() {
@@ -209,6 +229,59 @@ function calculateSlices(source,length,cut,kerf,width,thickness){
   const remainder=length-(count*cut+Math.max(0,count-1)*kerf);
   return {source,count,remainder,slices:Array.from({length:count},(_,i)=>({id:source+String(i+1).padStart(2,"0"),source,index:i+1,length:cut,width,thickness}))};
 }
+function currentSliceDefinitions(){
+  const a=inputs(), defs=[];
+  const A=calculateSlices("A",a.panel_length,a.cut_length,a.kerf,a.strips.reduce((n,x)=>n+x.width,0),a.strip_thickness);
+  const bLength=Number(document.getElementById("panelLengthB").value),bThickness=Number(document.getElementById("stripThicknessB").value);
+  const bWidth=stripsB.reduce((n,x)=>n+Number(x.width),0);
+  const B=calculateSlices("B",bLength,a.cut_length,a.kerf,bWidth,bThickness);
+  const sourceStrips={A:a.strips.map(x=>({name:x.name,width:x.width,color:x.color})),B:stripsB.map(x=>{const sp=getSpecies(x.speciesId);return {name:sp?.name||"Wood",width:Number(x.width),color:sp?.color||"#888888"};})};
+  [A,B].forEach(panel=>panel.slices.forEach(slice=>defs.push({...slice,strips:sourceStrips[panel.source]})));
+  return defs;
+}
+function syncSliceOrders(){
+  const validIds=new Set(currentSliceDefinitions().map(x=>x.id));
+  for(const key of ["board1","board2"]){
+    sliceOrders[key]=sliceOrders[key].filter(id=>validIds.has(id)&&sliceAssignments.get(id)?.board===key);
+    for(const [id,a] of sliceAssignments)if(a.board===key&&!sliceOrders[key].includes(id))sliceOrders[key].push(id);
+  }
+}
+function makeSliceMini(def){
+  const mini=document.createElement("div");mini.className="slice-mini";
+  const source=def.assignment?.rotated?[...def.strips].reverse():def.strips;
+  source.forEach(st=>{const seg=document.createElement("span");seg.style.flex=String(st.width);seg.style.background=st.color;seg.title=st.name+" · "+fmt(st.width)+" mm";mini.appendChild(seg);});
+  return mini;
+}
+function moveAssemblySlice(boardKey,id,delta){
+  const order=sliceOrders[boardKey],from=order.indexOf(id),to=from+delta;
+  if(from<0||to<0||to>=order.length)return;
+  [order[from],order[to]]=[order[to],order[from]];
+  renderAssemblyViews();
+}
+function renderAssemblyViews(){
+  const defs=currentSliceDefinitions(),byId=new Map(defs.map(x=>[x.id,x]));
+  for(const key of ["board1","board2"]){
+    const suffix=key==="board1"?"Board1":"Board2";
+    const sequence=document.getElementById("sequence"+suffix),grid=document.getElementById("grid"+suffix);
+    if(!sequence||!grid)continue;
+    sequence.innerHTML="";grid.innerHTML="";
+    sliceOrders[key].forEach((id,index)=>{
+      const def=byId.get(id);if(!def)return;
+      const assignment=sliceAssignments.get(id)||{rotated:false};def.assignment=assignment;
+      const item=document.createElement("div");item.className="sequence-item";
+      const label=document.createElement("div");label.textContent=(index+1)+". "+id+(assignment.rotated?" · rotated":"");
+      label.appendChild(makeSliceMini(def));
+      const controls=document.createElement("div");controls.className="sequence-controls";
+      const up=document.createElement("button");up.type="button";up.textContent="↑";up.title="Move "+id+" earlier";up.disabled=index===0;up.addEventListener("click",()=>moveAssemblySlice(key,id,-1));
+      const down=document.createElement("button");down.type="button";down.textContent="↓";down.title="Move "+id+" later";down.disabled=index===sliceOrders[key].length-1;down.addEventListener("click",()=>moveAssemblySlice(key,id,1));
+      controls.append(up,down);item.append(label,controls);sequence.appendChild(item);
+      const tile=document.createElement("div");tile.className="grid-slice";tile.appendChild(makeSliceMini(def));
+      const tileLabel=document.createElement("strong");tileLabel.textContent=(index+1)+". "+id;tile.appendChild(tileLabel);
+      const tileState=document.createElement("span");tileState.textContent=assignment.rotated?"180° rotated":"0°";tile.appendChild(tileState);grid.appendChild(tile);
+    });
+    if(!sliceOrders[key].length){const empty=document.createElement("p");empty.className="small";empty.textContent="No slices allocated yet. Assign slices above to build this board.";sequence.appendChild(empty);grid.appendChild(empty.cloneNode(true));}
+  }
+}
 function updateSliceAllocationSummary(){
   const currentIds=new Set();
   document.querySelectorAll("#sliceLists .slice-tag").forEach(tag=>{const id=tag.querySelector("strong")?.textContent?.split(" · ")[0];if(id)currentIds.add(id);});
@@ -238,11 +311,13 @@ function updateSliceInventory(){
     const tag=document.createElement("div");tag.className="slice-tag";tag.title="Slice "+slice.id+" · "+fmt(slice.length)+" × "+fmt(slice.width)+" × "+fmt(slice.thickness)+" mm";
     const title=document.createElement("strong");title.textContent=slice.id+" · "+fmt(slice.length)+" × "+fmt(slice.width)+" × "+fmt(slice.thickness)+" mm";tag.appendChild(title);
     const select=document.createElement("select");select.setAttribute("aria-label","Allocate slice "+slice.id);[["unused","Unused"],["board1","Board 1"],["board2","Board 2"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;select.appendChild(option);});select.value=assignment.board;
-    select.addEventListener("change",()=>{assignment.board=select.value;updateSliceAllocationSummary();});tag.appendChild(select);
-    const rotate=document.createElement("label");const check=document.createElement("input");check.type="checkbox";check.checked=assignment.rotated;check.setAttribute("aria-label","Rotate slice "+slice.id+" by 180 degrees");check.addEventListener("change",()=>{assignment.rotated=check.checked;updateSliceAllocationSummary();});rotate.append(check,document.createTextNode("Rotate 180°"));tag.appendChild(rotate);
+    select.addEventListener("change",()=>{assignment.board=select.value;syncSliceOrders();updateSliceAllocationSummary();renderAssemblyViews();});tag.appendChild(select);
+    const rotate=document.createElement("label");const check=document.createElement("input");check.type="checkbox";check.checked=assignment.rotated;check.setAttribute("aria-label","Rotate slice "+slice.id+" by 180 degrees");check.addEventListener("change",()=>{assignment.rotated=check.checked;updateSliceAllocationSummary();renderAssemblyViews();});rotate.append(check,document.createTextNode("Rotate 180°"));tag.appendChild(rotate);
     tags.appendChild(tag);
   });if(!x.count){const empty=document.createElement("p");empty.className="small";empty.textContent="No complete slices can be cut with the current settings.";section.appendChild(empty);}section.appendChild(tags);lists.appendChild(section);});
+  syncSliceOrders();
   updateSliceAllocationSummary();
+  renderAssemblyViews();
   host.style.display="block";
 }
 function updatePreview(){
