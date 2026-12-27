@@ -152,3 +152,9 @@ Validation:
 - Users can select a slice by clicking its row in the preview or choosing its ID from the adjacent selector.
 - Controls rotate the selected slice, promote/relegate it in the assembly order, or return it to Unused.
 - The preview and sequence update together; selected slice is highlighted.
+
+## 27 December 2026 — slice adjustment controls reintroduced
+- Restored the complete working `index.html` baseline after the previous truncated edit.
+- Reintroduced per-board slice controls in a separate, bounded change: select a slice, rotate it 180°, promote/relegate it, or return it to unused.
+- The original single-board preview, drawing function, dimensions table and controls remain present.
+- JavaScript syntax parse check passed. Browser interaction still needs user verification.
