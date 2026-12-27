@@ -107,6 +107,7 @@ let species = initialSpecies.map(s=>({...s}));
 let strips = initialStrips.map(s=>({...s}));
 let nextSpeciesId = 4;
 let debounce = null;
+let panelBDebounce = null;
 let dualPanelMode = false;
 let stripsB = [{speciesId:2,width:"25"},{speciesId:1,width:"25"},{speciesId:3,width:"25"}];
 function getSpecies(id) { return species.find(s=>s.id===Number(id)); }
@@ -118,12 +119,12 @@ function renderSpecies() {
     const name=document.createElement("input"); name.type="text"; name.value=item.name; name.setAttribute("aria-label","Species name");
     name.addEventListener("input",()=>{item.name=name.value; stripsEl.querySelectorAll("select").forEach(sel=>{const opt=Array.from(sel.options).find(o=>Number(o.value)===item.id);if(opt)opt.textContent=item.name||"Unnamed species";}); document.getElementById("stripsB").querySelectorAll("select").forEach(sel=>{const opt=Array.from(sel.options).find(o=>Number(o.value)===item.id);if(opt)opt.textContent=item.name||"Unnamed species";}); scheduleUpdate();});
     const color=document.createElement("input"); color.type="color"; color.value=item.color; color.setAttribute("aria-label",item.name+" colour");
-    color.addEventListener("input",()=>{item.color=color.value; scheduleUpdate();});
+    color.addEventListener("input",()=>{item.color=color.value; scheduleUpdate(); schedulePanelBUpdate();});
     const remove=document.createElement("button"); remove.className="remove"; remove.textContent="Remove";
     remove.addEventListener("click",()=>{
       if(strips.some(s=>s.speciesId===item.id)||stripsB.some(s=>s.speciesId===item.id)){showError("Remove or reassign every strip using “"+item.name+"” in both panels before deleting this species.");return;}
       if(species.length<=1){showError("At least one wood species is required.");return;}
-      species=species.filter(s=>s.id!==item.id); renderSpecies(); renderStripInputs(); updatePreview();
+      species=species.filter(s=>s.id!==item.id); renderSpecies(); renderStripInputs(); renderPanelBInputs(); updatePreview(); updatePanelBPreview();
     });
     nameTd.append(name); colorTd.append(color); actionTd.append(remove); tr.append(nameTd,colorTd,actionTd); speciesRows.appendChild(tr);
   });
@@ -161,7 +162,7 @@ function renderPanelBInputs(){
     row.append(select,width,remove);host.appendChild(row);
   });
 }
-function schedulePanelBUpdate(){clearTimeout(debounce);debounce=setTimeout(updatePanelBPreview,120);}
+function schedulePanelBUpdate(){clearTimeout(panelBDebounce);panelBDebounce=setTimeout(updatePanelBPreview,120);}
 function updatePanelBPreview(){
   const data=stripsB.map(s=>({species:getSpecies(s.speciesId),width:Number(s.width)}));
   const length=Number(document.getElementById("panelLengthB").value), thickness=Number(document.getElementById("stripThicknessB").value);
