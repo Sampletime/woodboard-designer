@@ -144,3 +144,11 @@ Validation:
 - Board thickness is shown as the common cross-cut length.
 - Saw kerf remains accounted for in the number of available slices and source-panel remainder; it is not incorrectly inserted between assembled slices.
 - The preview reports finished face width, length and board thickness. It remains a planning preview; a separate user-defined finishing allowance for squaring the two short ends has not yet been added.
+
+
+## Finished-board contextual controls
+
+- Added controls alongside each board preview.
+- Users can select a slice by clicking its row in the preview or choosing its ID from the adjacent selector.
+- Controls rotate the selected slice, promote/relegate it in the assembly order, or return it to Unused.
+- The preview and sequence update together; selected slice is highlighted.
