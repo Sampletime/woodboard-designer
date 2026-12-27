@@ -54,7 +54,12 @@ td:last-child,th:last-child { text-align:right; white-space:nowrap; }
 .slice-source { border:1px solid var(--line); border-radius:8px; padding:10px; min-width:0; }
 .slice-source h3 { margin:0 0 8px; }
 .slice-tags { display:flex; flex-wrap:wrap; gap:6px; }
-.slice-tag { border:1px solid var(--line); border-radius:6px; padding:5px 8px; background:#f7f5f2; font-size:12px; font-variant-numeric:tabular-nums; }
+.slice-tag { border:1px solid var(--line); border-radius:7px; padding:8px; background:#f7f5f2; font-size:12px; min-width:150px; display:grid; gap:6px; }
+.slice-tag strong { font-variant-numeric:tabular-nums; }
+.slice-tag select { padding:5px; font-size:12px; }
+.slice-tag label { display:flex; align-items:center; gap:5px; color:#625c56; }
+.slice-tag input { margin:0; } 
+.slice-allocation-summary { margin-top:12px; padding:10px; border:1px solid var(--line); border-radius:8px; font-size:13px; }
 @media (max-width:620px) { .slice-lists { grid-template-columns:minmax(0,1fr); } }
 footer { margin-top:12px; color:#6d665f; font-size:11px; line-height:1.4; }
 @media (max-width:1000px) { main { grid-template-columns:minmax(0,1fr); } }
@@ -91,7 +96,7 @@ footer { margin-top:12px; color:#6d665f; font-size:11px; line-height:1.4; }
   <div class="preview-head"><div><h2>Live board preview</h2><div id="status">Preparing preview…</div></div></div>
   <div id="warning"></div>
   <div class="drawing"><svg id="board" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Original laminated glue-up on the left and finished end-grain board on the right"></svg></div>
-  <section id="panelBPreview" style="display:none;margin-top:18px"><h2>Source panel B preview</h2><div id="statusB" class="small"></div><div class="drawing"><svg id="boardB" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Panel B striped source panel"></svg></div><div class="small" id="dimensionsB"></div></section><section id="sliceInventory" style="display:none;margin-top:18px"><h2>Stage 2 · Slice inventory</h2><p class="small">Each cross-cut section is listed as a separate physical slice. IDs are unique within their source panel. Allocation to finished boards will be added in Stage 3.</p><div class="table-wrap"><table><thead><tr><th>Source</th><th>Available slices</th><th>Slice size (L × W × T)</th><th>End remainder</th></tr></thead><tbody id="sliceSummary"></tbody></table></div><div id="sliceLists" class="slice-lists"></div></section>
+  <section id="panelBPreview" style="display:none;margin-top:18px"><h2>Source panel B preview</h2><div id="statusB" class="small"></div><div class="drawing"><svg id="boardB" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Panel B striped source panel"></svg></div><div class="small" id="dimensionsB"></div></section><section id="sliceInventory" style="display:none;margin-top:18px"><h2>Stage 2 · Slice inventory</h2><p class="small">Each cross-cut section is a separate physical slice. Assign each slice to Board 1, Board 2 or leave it unused. Rotate individual slices by 180° where required. Changes to source dimensions may change the available slice IDs.</p><div class="table-wrap"><table><thead><tr><th>Source</th><th>Available slices</th><th>Slice size (L × W × T)</th><th>End remainder</th></tr></thead><tbody id="sliceSummary"></tbody></table></div><div id="sliceLists" class="slice-lists"></div><div id="sliceAllocationSummary" class="slice-allocation-summary"></div></section>
   <div class="table-wrap"><h3>Calculated dimensions and material use</h3><table><thead><tr><th>Measurement</th><th>Calculated value</th></tr></thead><tbody id="dimensions"></tbody></table></div>
 </section>
 </main>
@@ -115,7 +120,7 @@ let strips = initialStrips.map(s=>({...s}));
 let nextSpeciesId = 4;
 let debounce = null;
 let panelBDebounce = null;
-let dualPanelMode = false;
+let dualPanelMode = false;\nconst sliceAssignments = new Map();
 let stripsB = [{speciesId:2,width:"25"},{speciesId:1,width:"25"},{speciesId:3,width:"25"}];
 function getSpecies(id) { return species.find(s=>s.id===Number(id)); }
 function renderSpecies() {
@@ -203,6 +208,15 @@ function calculateSlices(source,length,cut,kerf,width,thickness){
   const remainder=length-(count*cut+Math.max(0,count-1)*kerf);
   return {source,count,remainder,slices:Array.from({length:count},(_,i)=>({id:source+String(i+1).padStart(2,"0"),source,index:i+1,length:cut,width,thickness}))};
 }
+function updateSliceAllocationSummary(){
+  const currentIds=new Set();
+  document.querySelectorAll("#sliceLists .slice-tag").forEach(tag=>{const id=tag.querySelector("strong")?.textContent?.split(" · ")[0];if(id)currentIds.add(id);});
+  for(const id of sliceAssignments.keys())if(!currentIds.has(id))sliceAssignments.delete(id);
+  const counts={board1:0,board2:0,unused:0},rotations={board1:0,board2:0};
+  sliceAssignments.forEach(a=>{counts[a.board]=(counts[a.board]||0)+1;if(a.rotated&&a.board!=="unused")rotations[a.board]++;});
+  const el=document.getElementById("sliceAllocationSummary");
+  el.textContent="Allocation: Board 1 — "+counts.board1+" slices ("+rotations.board1+" rotated) · Board 2 — "+counts.board2+" slices ("+rotations.board2+" rotated) · Unused — "+counts.unused+".";
+}
 function updateSliceInventory(){
   const host=document.getElementById("sliceInventory");
   if(!dualPanelMode){host.style.display="none";return;}
@@ -217,7 +231,17 @@ function updateSliceInventory(){
   document.getElementById("sliceSummary").innerHTML="";
   [A,B].forEach(x=>{const tr=document.createElement("tr");[ "Panel "+x.source,String(x.count),fmt(a.cut_length)+" × "+fmt(x.source==="A"?A.slices[0]?.width??a.strips.reduce((n,y)=>n+y.width,0):bWidth)+" × "+fmt(x.source==="A"?a.strip_thickness:bThickness)+" mm",fmt(x.remainder)+" mm" ].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td);});document.getElementById("sliceSummary").appendChild(tr);});
   const lists=document.getElementById("sliceLists");lists.innerHTML="";
-  [A,B].forEach(x=>{const section=document.createElement("div");section.className="slice-source";const h=document.createElement("h3");h.textContent="Panel "+x.source+" · "+x.count+" slices";section.appendChild(h);const tags=document.createElement("div");tags.className="slice-tags";x.slices.forEach(slice=>{const tag=document.createElement("span");tag.className="slice-tag";tag.textContent=slice.id;tag.title="Slice "+slice.id+" · "+fmt(slice.length)+" × "+fmt(slice.width)+" × "+fmt(slice.thickness)+" mm";tags.appendChild(tag);});if(!x.count){const empty=document.createElement("p");empty.className="small";empty.textContent="No complete slices can be cut with the current settings.";section.appendChild(empty);}section.appendChild(tags);lists.appendChild(section);});
+  [A,B].forEach(x=>{const section=document.createElement("div");section.className="slice-source";const h=document.createElement("h3");h.textContent="Panel "+x.source+" · "+x.count+" slices";section.appendChild(h);const tags=document.createElement("div");tags.className="slice-tags";x.slices.forEach(slice=>{
+    if(!sliceAssignments.has(slice.id))sliceAssignments.set(slice.id,{board:"unused",rotated:false});
+    const assignment=sliceAssignments.get(slice.id);
+    const tag=document.createElement("div");tag.className="slice-tag";tag.title="Slice "+slice.id+" · "+fmt(slice.length)+" × "+fmt(slice.width)+" × "+fmt(slice.thickness)+" mm";
+    const title=document.createElement("strong");title.textContent=slice.id+" · "+fmt(slice.length)+" × "+fmt(slice.width)+" × "+fmt(slice.thickness)+" mm";tag.appendChild(title);
+    const select=document.createElement("select");select.setAttribute("aria-label","Allocate slice "+slice.id);[["unused","Unused"],["board1","Board 1"],["board2","Board 2"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;select.appendChild(option);});select.value=assignment.board;
+    select.addEventListener("change",()=>{assignment.board=select.value;updateSliceAllocationSummary();});tag.appendChild(select);
+    const rotate=document.createElement("label");const check=document.createElement("input");check.type="checkbox";check.checked=assignment.rotated;check.setAttribute("aria-label","Rotate slice "+slice.id+" by 180 degrees");check.addEventListener("change",()=>{assignment.rotated=check.checked;updateSliceAllocationSummary();});rotate.append(check,document.createTextNode("Rotate 180°"));tag.appendChild(rotate);
+    tags.appendChild(tag);
+  });if(!x.count){const empty=document.createElement("p");empty.className="small";empty.textContent="No complete slices can be cut with the current settings.";section.appendChild(empty);}section.appendChild(tags);lists.appendChild(section);});
+  updateSliceAllocationSummary();
   host.style.display="block";
 }
 function updatePreview(){
