@@ -95,3 +95,18 @@ Safety:
 - These changes are confined to `development/dual-panel-stage-1`.
 - The `main` branch and live published application have not been changed.
 - Browser interaction testing is still required before treating this stage as accepted.
+
+
+## Dual Panel Mode — Stage 2 (development branch)
+
+Implemented initial slice inventory:
+- Calculates the number of complete cross-cut slices available from Panel A and Panel B using the shared cross-cut length and saw kerf.
+- Generates unique source-prefixed IDs (A01, A02 … and B01, B02 …).
+- Displays per-panel slice count, nominal slice dimensions, and remaining end length.
+- Lists the generated slice IDs as an inventory; allocation and rotation are not yet implemented.
+- Inventory appears only when Dual Panel Mode is enabled.
+
+Validation still required:
+- Browser interaction and responsive-layout testing.
+- Confirm calculation edge cases, particularly zero complete slices and exact-fit cuts.
+- Compare the slice-count and remainder calculations against the reference engine.
