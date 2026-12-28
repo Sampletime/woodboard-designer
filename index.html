@@ -56,37 +56,24 @@ td:last-child,th:last-child { text-align:right; white-space:nowrap; }
 .slice-tags { display:flex; flex-wrap:wrap; gap:6px; }
 .slice-tag { border:1px solid var(--line); border-radius:7px; padding:8px; background:#f7f5f2; font-size:12px; min-width:150px; display:grid; gap:6px; }
 .slice-tag strong { font-variant-numeric:tabular-nums; }
-.slice-tag select { padding:5px; font-size:12px; }
+.slice-assignments { display:flex; gap:12px; flex-wrap:wrap; }
+.slice-assignments label { display:flex; align-items:center; gap:4px; color:#625c56; }
+.slice-order-controls { display:flex; gap:5px; }
+.slice-order-controls button { min-width:30px; }
 .slice-tag label { display:flex; align-items:center; gap:5px; color:#625c56; }
 .slice-tag input { margin:0; } 
 .slice-allocation-summary { margin-top:12px; padding:10px; border:1px solid var(--line); border-radius:8px; font-size:13px; }
 .assembly-board { margin-top:16px; border:1px solid var(--line); border-radius:9px; padding:12px; }
 .assembly-board h3 { margin:0 0 10px; }
-.assembly-views { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; }
-.assembly-view { min-width:0; border:1px solid #e7e2dd; border-radius:7px; padding:9px; }
-.assembly-view h4 { margin:0 0 8px; font-size:13px; }
-.sequence-list { display:grid; gap:6px; }
-.sequence-item { display:grid; grid-template-columns:1fr auto; align-items:center; gap:5px; border:1px solid var(--line); border-radius:6px; padding:6px; font-size:12px; }
-.sequence-item .slice-mini { display:flex; height:22px; min-width:0; border:1px solid #777; overflow:hidden; }
-.slice-mini span { min-width:2px; border-right:1px solid #3336; }
-.sequence-controls { display:flex; gap:3px; }
-.sequence-controls button { padding:4px 7px; }
 .finished-board-wrap { border:1px solid #e7e2dd; border-radius:8px; padding:12px; background:#fff; }
 .finished-board-svg { display:block; width:100%; height:auto; }
-.finished-board-layout { display:grid; grid-template-columns:minmax(0,1fr) 170px; gap:12px; align-items:start; }
-.board-controls { display:grid; gap:7px; font-size:12px; }
-.board-controls select,.board-controls button { width:100%; padding:7px; font-size:12px; }
-.board-controls .control-row { display:grid; grid-template-columns:1fr 1fr; gap:5px; }
-.board-controls .control-hint { color:#625c56; line-height:1.4; }
 .finished-slice { cursor:pointer; }
 .finished-slice.selected { stroke:#e06b19 !important; stroke-width:3 !important; }
-@media(max-width:760px){.finished-board-layout{grid-template-columns:minmax(0,1fr);}.board-controls{grid-template-columns:1fr 1fr;}.board-controls .control-hint{grid-column:1/-1;}}
 .finished-board-note { margin:8px 0 0; color:#625c56; font-size:12px; line-height:1.45; }
 .grid-slice { border:1px solid var(--line); border-radius:6px; padding:5px; min-width:0; font-size:11px; }
 .grid-slice .slice-mini { height:50px; display:flex; border:1px solid #777; overflow:hidden; margin-bottom:4px; }
 .grid-slice .slice-mini span { min-width:2px; border-right:1px solid #3336; }
 .grid-slice strong { display:block; overflow:hidden; text-overflow:ellipsis; }
-@media (max-width:760px) { .assembly-views { grid-template-columns:minmax(0,1fr); } }
 @media (max-width:620px) { .slice-lists { grid-template-columns:minmax(0,1fr); } }
 footer { margin-top:12px; color:#6d665f; font-size:11px; line-height:1.4; }
 @media (max-width:1000px) { main { grid-template-columns:minmax(0,1fr); } }
@@ -123,9 +110,9 @@ footer { margin-top:12px; color:#6d665f; font-size:11px; line-height:1.4; }
   <div class="preview-head"><div><h2>Live board preview</h2><div id="status">Preparing preview…</div></div></div>
   <div id="warning"></div>
   <div class="drawing"><svg id="board" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Original laminated glue-up on the left and finished end-grain board on the right"></svg></div>
-  <section id="panelBPreview" style="display:none;margin-top:18px"><h2>Source panel B preview</h2><div id="statusB" class="small"></div><div class="drawing"><svg id="boardB" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Panel B striped source panel"></svg></div><div class="small" id="dimensionsB"></div></section><section id="sliceInventory" style="display:none;margin-top:18px"><h2>Stage 2 · Slice inventory</h2><p class="small">Each cross-cut section is a separate physical slice. Use the allocation control on every slice below to send it to Finished Board 1, Finished Board 2, or leave it unused. Panel B slices are listed separately from Panel A slices. The two finished-board previews update from these assignments. Rotate individual slices by 180° where required. Changes to source dimensions may change the available slice IDs.</p><div class="table-wrap"><table><thead><tr><th>Source</th><th>Available slices</th><th>Slice size (L × W × T)</th><th>End remainder</th></tr></thead><tbody id="sliceSummary"></tbody></table></div><div id="sliceLists" class="slice-lists"></div><div id="sliceAllocationSummary" class="slice-allocation-summary"></div>
-  <div class="assembly-board" id="assemblyBoard1"><h3>Board 1 assembly</h3><div class="assembly-views"><div class="assembly-view"><h4>Sequence view · use arrows to reorder</h4><div id="sequenceBoard1" class="sequence-list"></div></div><div class="assembly-view"><h4>Finished board · end-grain face</h4><div class="finished-board-layout"><div class="finished-board-wrap"><svg id="finishedBoard1" class="finished-board-svg" role="img" aria-label="Schematic end-grain face of Board 1"></svg><p id="finishedBoardNote1" class="finished-board-note"></p></div><div class="board-controls"><strong>Adjust slices</strong><select id="boardSliceSelect1" aria-label="Select slice on Board 1"></select><button type="button" id="boardRotate1">Rotate 180°</button><div class="control-row"><button type="button" id="boardUp1">Promote ↑</button><button type="button" id="boardDown1">Relegate ↓</button></div><button type="button" id="boardRemove1">Return to unused</button><div class="control-hint" id="boardControlHint1">Select a slice in the image or from the list.</div></div></div></div></div></div>
-  <div class="assembly-board" id="assemblyBoard2"><h3>Board 2 assembly</h3><div class="assembly-views"><div class="assembly-view"><h4>Sequence view · use arrows to reorder</h4><div id="sequenceBoard2" class="sequence-list"></div></div><div class="assembly-view"><h4>Finished board · end-grain face</h4><div class="finished-board-layout"><div class="finished-board-wrap"><svg id="finishedBoard2" class="finished-board-svg" role="img" aria-label="Schematic end-grain face of Board 2"></svg><p id="finishedBoardNote2" class="finished-board-note"></p></div><div class="board-controls"><strong>Adjust slices</strong><select id="boardSliceSelect2" aria-label="Select slice on Board 2"></select><button type="button" id="boardRotate2">Rotate 180°</button><div class="control-row"><button type="button" id="boardUp2">Promote ↑</button><button type="button" id="boardDown2">Relegate ↓</button></div><button type="button" id="boardRemove2">Return to unused</button><div class="control-hint" id="boardControlHint2">Select a slice in the image or from the list.</div></div></div></div></div></div></section>
+  <section id="panelBPreview" style="display:none;margin-top:18px"><h2>Source panel B preview</h2><div id="statusB" class="small"></div><div class="drawing"><svg id="boardB" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Panel B striped source panel"></svg></div><div class="small" id="dimensionsB"></div></section><section id="sliceInventory" style="display:none;margin-top:18px"><h2>Stage 2 · Slice inventory</h2><p class="small">Each cross-cut section is a separate physical slice. Tick Board 1 or Board 2 beside each slice to allocate it; untick to return it to unused. A slice can belong to only one board. Rotate and promote/relegate controls appear alongside allocated slices. Changes to source dimensions may change the available slice IDs.</p><div class="table-wrap"><table><thead><tr><th>Source</th><th>Available slices</th><th>Slice size (L × W × T)</th><th>End remainder</th></tr></thead><tbody id="sliceSummary"></tbody></table></div><div id="sliceLists" class="slice-lists"></div><div id="sliceAllocationSummary" class="slice-allocation-summary"></div>
+  <div class="assembly-board" id="assemblyBoard1"><h3>Finished Board 1 · end-grain face</h3><div class="finished-board-wrap"><svg id="finishedBoard1" class="finished-board-svg" role="img" aria-label="Schematic end-grain face of Board 1"></svg><p id="finishedBoardNote1" class="finished-board-note"></p></div></div>
+  <div class="assembly-board" id="assemblyBoard2"><h3>Finished Board 2 · end-grain face</h3><div class="finished-board-wrap"><svg id="finishedBoard2" class="finished-board-svg" role="img" aria-label="Schematic end-grain face of Board 2"></svg><p id="finishedBoardNote2" class="finished-board-note"></p></div></div></section>
   <div class="table-wrap"><h3>Calculated dimensions and material use</h3><table><thead><tr><th>Measurement</th><th>Calculated value</th></tr></thead><tbody id="dimensions"></tbody></table></div>
 </section>
 </main>
@@ -152,7 +139,6 @@ let panelBDebounce = null;
 let dualPanelMode = false;
 const sliceAssignments = new Map();
 const sliceOrders = {board1:[],board2:[]};
-const selectedBoardSlices = {board1:null,board2:null};
 let stripsB = [{speciesId:2,width:"25"},{speciesId:1,width:"25"},{speciesId:3,width:"25"}];
 function getSpecies(id) { return species.find(s=>s.id===Number(id)); }
 function renderSpecies() {
@@ -269,53 +255,29 @@ function makeSliceMini(def){
   source.forEach(st=>{const seg=document.createElement("span");seg.style.flex=String(st.width);seg.style.background=st.color;seg.title=st.name+" · "+fmt(st.width)+" mm";mini.appendChild(seg);});
   return mini;
 }
-function selectBoardSlice(key,id){selectedBoardSlices[key]=id;renderAssemblyViews();}
-function adjustSelectedSlice(key,action){
-  const id=selectedBoardSlices[key],order=sliceOrders[key],index=order.indexOf(id);if(index<0)return;
-  if(action==="rotate"){const a=sliceAssignments.get(id);if(a)a.rotated=!a.rotated;}
-  if(action==="up"&&index>0)[order[index-1],order[index]]=[order[index],order[index-1]];
-  if(action==="down"&&index<order.length-1)[order[index+1],order[index]]=[order[index],order[index+1]];
-  if(action==="remove"){const a=sliceAssignments.get(id);if(a)a.board="unused";order.splice(index,1);selectedBoardSlices[key]=order[Math.min(index,order.length-1)]||null;updateSliceAllocationSummary();}
-  renderAssemblyViews();
-}
 function moveAssemblySlice(boardKey,id,delta){
   const order=sliceOrders[boardKey],from=order.indexOf(id),to=from+delta;
   if(from<0||to<0||to>=order.length)return;
   [order[from],order[to]]=[order[to],order[from]];
   renderAssemblyViews();
+  updateSliceInventory();
 }
 function renderAssemblyViews(){
   const defs=currentSliceDefinitions(),byId=new Map(defs.map(x=>[x.id,x]));
   for(const key of ["board1","board2"]){
     const suffix=key==="board1"?"1":"2";
-    const sequence=document.getElementById("sequence"+(key==="board1"?"Board1":"Board2"));
     const svg=document.getElementById("finishedBoard"+suffix);
     const note=document.getElementById("finishedBoardNote"+suffix);
-    const select=document.getElementById("boardSliceSelect"+suffix),hint=document.getElementById("boardControlHint"+suffix);
-    if(!sequence||!svg||!note)continue;
-    sequence.innerHTML="";svg.innerHTML="";
+    if(!svg||!note)continue;
+    svg.innerHTML="";
     const chosen=sliceOrders[key].map(id=>byId.get(id)).filter(Boolean);
-    if(select){select.innerHTML="";chosen.forEach((def,index)=>{const opt=document.createElement("option");opt.value=def.id;opt.textContent=(index+1)+". "+def.id;select.appendChild(opt);});if(!chosen.some(x=>x.id===selectedBoardSlices[key]))selectedBoardSlices[key]=chosen[0]?.id||null;select.value=selectedBoardSlices[key]||"";const si=chosen.findIndex(x=>x.id===selectedBoardSlices[key]);["Rotate","Up","Down","Remove"].forEach(action=>{const btn=document.getElementById("board"+action+suffix);if(btn)btn.disabled=si<0||(action==="Up"&&si===0)||(action==="Down"&&si===chosen.length-1);});if(hint)hint.textContent=si<0?"No slices assigned to this board.":"Selected "+selectedBoardSlices[key]+". Choose an action; the preview updates immediately.";}
-
-    chosen.forEach((def,index)=>{
-      const assignment=sliceAssignments.get(def.id)||{rotated:false};
-      const item=document.createElement("div");item.className="sequence-item";
-      const label=document.createElement("div");label.textContent=(index+1)+". "+def.id+(assignment.rotated?" · rotated":"");
-      def.assignment=assignment;label.appendChild(makeSliceMini(def));
-      const controls=document.createElement("div");controls.className="sequence-controls";
-      const up=document.createElement("button");up.type="button";up.textContent="↑";up.title="Move "+def.id+" earlier";up.disabled=index===0;up.addEventListener("click",()=>moveAssemblySlice(key,def.id,-1));
-      const down=document.createElement("button");down.type="button";down.textContent="↓";down.title="Move "+def.id+" later";down.disabled=index===chosen.length-1;down.addEventListener("click",()=>moveAssemblySlice(key,def.id,1));
-      controls.append(up,down);item.append(label,controls);sequence.appendChild(item);
-    });
     if(!chosen.length){
-      const empty=document.createElement("p");empty.className="small";empty.textContent="No slices allocated yet. Assign slices above to build this board.";
-      sequence.appendChild(empty);svg.setAttribute("viewBox","0 0 520 160");
+      svg.setAttribute("viewBox","0 0 520 160");
       const t=document.createElementNS("http://www.w3.org/2000/svg","text");t.setAttribute("x","260");t.setAttribute("y","84");t.setAttribute("text-anchor","middle");t.setAttribute("fill","#777");t.textContent="Finished board preview will appear here";svg.appendChild(t);
-      note.textContent="Allocate slices to see the end-grain face.";continue;
+      note.textContent="Tick slices for this board in the inventory below.";
+      continue;
     }
     const NS="http://www.w3.org/2000/svg",pad=24,gap=0.15;
-    // The finished face uses one common width: the narrowest allocated slice.
-    // Wider slices are shown with equal material removed from both long edges.
     const finishedWidth=Math.min(...chosen.map(x=>x.width));
     const finishedLength=chosen.reduce((n,x)=>n+x.thickness,0);
     const boardThickness=chosen[0].length;
@@ -333,9 +295,8 @@ function renderAssemblyViews(){
         const segStart=sourceX,segEnd=sourceX+st.width;
         const visibleStart=Math.max(segStart,trim),visibleEnd=Math.min(segEnd,trim+finishedWidth);
         if(visibleEnd>visibleStart){
-          const x=pad+(visibleStart-trim)*scale,w=(visibleEnd-visibleStart)*scale,h=def.thickness*scale;
           const rect=document.createElementNS(NS,"rect");
-          rect.setAttribute("x",x);rect.setAttribute("y",y);rect.setAttribute("width",w);rect.setAttribute("height",h);
+          rect.setAttribute("x",pad+(visibleStart-trim)*scale);rect.setAttribute("y",y);rect.setAttribute("width",(visibleEnd-visibleStart)*scale);rect.setAttribute("height",def.thickness*scale);
           rect.setAttribute("fill",st.color);rect.setAttribute("stroke","#29231d");rect.setAttribute("stroke-width","0.7");svg.appendChild(rect);
         }
         sourceX=segEnd;
@@ -346,7 +307,6 @@ function renderAssemblyViews(){
     const outline=document.createElementNS(NS,"rect");outline.setAttribute("x",pad);outline.setAttribute("y",pad);outline.setAttribute("width",boardW);outline.setAttribute("height",boardH);outline.setAttribute("fill","none");outline.setAttribute("stroke","#29231d");outline.setAttribute("stroke-width","2");svg.appendChild(outline);
     const label=document.createElementNS(NS,"text");label.setAttribute("x",pad+boardW/2);label.setAttribute("y",pad+boardH+19);label.setAttribute("text-anchor","middle");label.setAttribute("font-size","12");label.setAttribute("fill","#333");label.textContent=fmt(finishedWidth)+" × "+fmt(finishedLength)+" mm face";svg.appendChild(label);
     const maxSourceWidth=Math.max(...chosen.map(x=>x.width)),trimEach=(maxSourceWidth-finishedWidth)/2;
-    const thicknesses=[...new Set(chosen.map(x=>x.thickness))];
     note.textContent="Finished end-grain face: "+fmt(finishedWidth)+" mm wide × "+fmt(finishedLength)+" mm long × "+fmt(boardThickness)+" mm thick. Wider source slices are symmetrically trimmed to the narrowest allocated width; up to "+fmt(trimEach)+" mm is removed from each edge of the widest slice. Row heights follow each source panel's actual strip thickness. Saw kerf is included in the available-slice count, not added between assembled slices.";
   }
 }
@@ -378,10 +338,22 @@ function updateSliceInventory(){
     const assignment=sliceAssignments.get(slice.id);
     const tag=document.createElement("div");tag.className="slice-tag";tag.title="Slice "+slice.id+" · "+fmt(slice.length)+" × "+fmt(slice.width)+" × "+fmt(slice.thickness)+" mm";
     const title=document.createElement("strong");title.textContent=slice.id+" · "+fmt(slice.length)+" × "+fmt(slice.width)+" × "+fmt(slice.thickness)+" mm";tag.appendChild(title);
-    const select=document.createElement("select");select.setAttribute("aria-label","Allocate slice "+slice.id);[["unused","Unused — not allocated"],["board1","Finished Board 1"],["board2","Finished Board 2"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;select.appendChild(option);});select.value=assignment.board;
-    select.addEventListener("change",()=>{assignment.board=select.value;syncSliceOrders();updateSliceAllocationSummary();renderAssemblyViews();});
-    const allocationLabel=document.createElement("span");allocationLabel.className="small";allocationLabel.textContent="Allocate to:";tag.appendChild(allocationLabel);tag.appendChild(select);
+    const allocation=document.createElement("div");allocation.className="slice-assignments";
+    [["board1","Board 1"],["board2","Board 2"]].forEach(([key,label])=>{
+      const wrap=document.createElement("label");const box=document.createElement("input");box.type="checkbox";box.checked=assignment.board===key;box.setAttribute("aria-label","Assign "+slice.id+" to "+label);
+      box.addEventListener("change",()=>{assignment.board=box.checked?key:"unused";syncSliceOrders();updateSliceAllocationSummary();updateSliceInventory();});
+      wrap.append(box,document.createTextNode(label));allocation.appendChild(wrap);
+    });
+    tag.appendChild(allocation);
     const rotate=document.createElement("label");const check=document.createElement("input");check.type="checkbox";check.checked=assignment.rotated;check.setAttribute("aria-label","Rotate slice "+slice.id+" by 180 degrees");check.addEventListener("change",()=>{assignment.rotated=check.checked;updateSliceAllocationSummary();renderAssemblyViews();});rotate.append(check,document.createTextNode("Rotate 180°"));tag.appendChild(rotate);
+    const orderControls=document.createElement("div");orderControls.className="slice-order-controls";
+    [["board1","↑","Promote in Board 1",-1],["board1","↓","Relegate in Board 1",1],["board2","↑","Promote in Board 2",-1],["board2","↓","Relegate in Board 2",1]].forEach(([key,symbol,title,delta])=>{
+      if(assignment.board!==key)return;
+      const button=document.createElement("button");button.type="button";button.className="move";button.textContent=symbol;button.title=title;button.setAttribute("aria-label",title+" "+slice.id);
+      const order=sliceOrders[key],index=order.indexOf(slice.id);button.disabled=delta<0?index<=0:index<0||index>=order.length-1;
+      button.addEventListener("click",()=>moveAssemblySlice(key,slice.id,delta));orderControls.appendChild(button);
+    });
+    if(orderControls.childElementCount)tag.appendChild(orderControls);
     tags.appendChild(tag);
   });if(!x.count){const empty=document.createElement("p");empty.className="small";empty.textContent="No complete slices can be cut with the current settings.";section.appendChild(empty);}section.appendChild(tags);lists.appendChild(section);});
   syncSliceOrders();
@@ -472,21 +444,11 @@ document.getElementById("reset").addEventListener("click",()=>{
   sliceAssignments.clear();
   sliceOrders.board1=[];
   sliceOrders.board2=[];
-  selectedBoardSlices.board1=null;
-  selectedBoardSlices.board2=null;
   renderSpecies();
   renderStripInputs();
   renderPanelBInputs();
   updatePreview();
   updatePanelBPreview();
-});
-document.getElementById("boardSliceSelect1").addEventListener("change",e=>selectBoardSlice("board1",e.target.value));
-document.getElementById("boardSliceSelect2").addEventListener("change",e=>selectBoardSlice("board2",e.target.value));
-[["1","board1"],["2","board2"]].forEach(([suffix,key])=>{
-  document.getElementById("boardRotate"+suffix).addEventListener("click",()=>adjustSelectedSlice(key,"rotate"));
-  document.getElementById("boardUp"+suffix).addEventListener("click",()=>adjustSelectedSlice(key,"up"));
-  document.getElementById("boardDown"+suffix).addEventListener("click",()=>adjustSelectedSlice(key,"down"));
-  document.getElementById("boardRemove"+suffix).addEventListener("click",()=>adjustSelectedSlice(key,"remove"));
 });
 ["panelLength","stripThickness","cutLength","kerf","reverse"].forEach(id=>{document.getElementById(id).addEventListener("input",scheduleUpdate);document.getElementById(id).addEventListener("change",scheduleUpdate);});
 document.getElementById("modeToggle").addEventListener("click",()=>{
