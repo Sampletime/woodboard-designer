@@ -187,3 +187,12 @@ Validation:
 - Each allocated slice now has its rotation checkbox and ordering arrows displayed alongside its corresponding row in the relevant finished-board end-grain preview.
 - Slice Inventory retains only the Board 1 and Board 2 allocation checkboxes.
 - Browser interaction testing remains outstanding; verify alignment and behaviour on desktop and narrow screens.
+
+
+## 28 December 2026 — responsive slice-control alignment correction
+
+- Corrected the assembly preview layout so rotation and promote/relegate controls are positioned alongside the corresponding slice rows using the SVG's actual rendered scale.
+- Previously, control heights were based on SVG viewBox units but rendered as CSS pixels; the responsive SVG scaled while the controls did not, causing them to drift far away from the slices.
+- Added a matching top offset for the SVG's internal drawing margin and corrected the CSS rule formatting.
+- Bumped the service-worker cache to v7 so the browser retrieves the updated layout.
+- Needs user confirmation at desktop width and, if possible, a narrow-screen check.
