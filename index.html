@@ -66,7 +66,13 @@ td:last-child,th:last-child { text-align:right; white-space:nowrap; }
 .assembly-board { margin-top:16px; border:1px solid var(--line); border-radius:9px; padding:12px; }
 .assembly-board h3 { margin:0 0 10px; }
 .finished-board-wrap { border:1px solid #e7e2dd; border-radius:8px; padding:12px; background:#fff; }
-.assembly-layout { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; align-items:start; }\n.finished-board-svg { display:block; width:100%; height:auto; min-width:0; }\n.assembly-slice-controls { display:flex; flex-direction:column; min-width:150px; }\n.assembly-slice-control { display:flex; align-items:center; gap:5px; border-bottom:1px solid #e7e2dd; padding:0 4px; font-size:11px; }\n.assembly-slice-control strong { min-width:30px; }\n.assembly-slice-control label { display:flex; align-items:center; gap:3px; white-space:nowrap; }\n.assembly-slice-control button { min-width:25px; padding:4px 0; }\n@media (max-width:620px) { .assembly-layout { grid-template-columns:minmax(0,1fr); } .assembly-slice-controls { min-width:0; } }
+.assembly-layout { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:start; }
+.finished-board-svg { display:block; width:100%; height:auto; min-width:0; }
+.assembly-slice-controls { display:flex; flex-direction:column; min-width:150px; }
+.assembly-slice-control { display:flex; align-items:center; gap:5px; border-bottom:1px solid #e7e2dd; padding:0 4px; font-size:11px; }
+.assembly-slice-control strong { min-width:30px; }
+.assembly-slice-control label { display:flex; align-items:center; gap:3px; white-space:nowrap; }
+.assembly-slice-control button { min-width:25px; padding:4px 0; }
 .finished-slice { cursor:pointer; }
 .finished-slice.selected { stroke:#e06b19 !important; stroke-width:3 !important; }
 .finished-board-note { margin:8px 0 0; color:#625c56; font-size:12px; line-height:1.45; }
@@ -288,13 +294,14 @@ function renderAssemblyViews(){
     const svgW=boardW+pad*2,svgH=boardH+pad*2+34;
     svg.setAttribute("viewBox","0 0 "+svgW+" "+svgH);
     let y=pad;
+    const controlRows=[];
     chosen.forEach(def=>{
       const assignment=sliceAssignments.get(def.id)||{rotated:false};
       const controlRow=document.createElement("div");controlRow.className="assembly-slice-control";controlRow.style.height=(def.thickness*scale)+"px";
       const idLabel=document.createElement("strong");idLabel.textContent=def.id;controlRow.appendChild(idLabel);
       const rotateLabel=document.createElement("label");const rotateBox=document.createElement("input");rotateBox.type="checkbox";rotateBox.checked=!!assignment.rotated;rotateBox.setAttribute("aria-label","Rotate "+def.id+" 180 degrees");rotateBox.addEventListener("change",()=>{assignment.rotated=rotateBox.checked;updateSliceAllocationSummary();renderAssemblyViews();});rotateLabel.append(rotateBox,document.createTextNode("Rotate"));controlRow.appendChild(rotateLabel);
       [["↑",-1,"Promote"],["↓",1,"Relegate"]].forEach(([symbol,delta,verb])=>{const button=document.createElement("button");button.type="button";button.className="move";button.textContent=symbol;button.title=verb+" "+def.id;button.setAttribute("aria-label",verb+" "+def.id);const index=sliceOrders[key].indexOf(def.id);button.disabled=delta<0?index<=0:index<0||index>=sliceOrders[key].length-1;button.addEventListener("click",()=>moveAssemblySlice(key,def.id,delta));controlRow.appendChild(button);});
-      controls.appendChild(controlRow);
+      controls.appendChild(controlRow); controlRows.push(controlRow);
       const source=assignment.rotated?[...def.strips].reverse():def.strips;
       const trim=(def.width-finishedWidth)/2;
       let sourceX=0;
@@ -313,6 +320,10 @@ function renderAssemblyViews(){
     });
     const outline=document.createElementNS(NS,"rect");outline.setAttribute("x",pad);outline.setAttribute("y",pad);outline.setAttribute("width",boardW);outline.setAttribute("height",boardH);outline.setAttribute("fill","none");outline.setAttribute("stroke","#29231d");outline.setAttribute("stroke-width","2");svg.appendChild(outline);
     const label=document.createElementNS(NS,"text");label.setAttribute("x",pad+boardW/2);label.setAttribute("y",pad+boardH+19);label.setAttribute("text-anchor","middle");label.setAttribute("font-size","12");label.setAttribute("fill","#333");label.textContent=fmt(finishedWidth)+" × "+fmt(finishedLength)+" mm face";svg.appendChild(label);
+    // Match HTML control heights to the SVG's actual responsive on-screen scale.
+    const renderedScale=svg.getBoundingClientRect().height/svgH;
+    controls.style.paddingTop=(pad*renderedScale)+"px";
+    controlRows.forEach((row,index)=>{row.style.height=(chosen[index].thickness*scale*renderedScale)+"px";row.style.boxSizing="border-box";});
     const maxSourceWidth=Math.max(...chosen.map(x=>x.width)),trimEach=(maxSourceWidth-finishedWidth)/2;
     note.textContent="Finished end-grain face: "+fmt(finishedWidth)+" mm wide × "+fmt(finishedLength)+" mm long × "+fmt(boardThickness)+" mm thick. Wider source slices are symmetrically trimmed to the narrowest allocated width; up to "+fmt(trimEach)+" mm is removed from each edge of the widest slice. Row heights follow each source panel's actual strip thickness. Saw kerf is included in the available-slice count, not added between assembled slices.";
   }
