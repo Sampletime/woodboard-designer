@@ -168,3 +168,14 @@ Validation:
 - Clarified that Panel B slices are listed separately in the shared inventory and can be allocated to either finished board.
 - Updated the service-worker cache version to force clients to load the corrected application.
 - Browser interaction verification remains outstanding; the user should confirm that Panel B slice allocation now appears and updates the selected finished-board preview.
+
+
+## 28 December 2026 — simplified slice allocation interface
+
+- Removed the redundant sequence views and the separate per-board selector/control panels.
+- Finished Board 1 and Finished Board 2 previews remain as the primary assembly views.
+- Replaced each slice's allocation dropdown with two mutually exclusive checkboxes: Board 1 and Board 2. Clearing a checkbox returns the slice to Unused.
+- Kept the 180° rotation checkbox beside each slice.
+- Added per-slice promote/relegate arrow controls beside slices assigned to a board; arrows are disabled at the ends of each board's order.
+- Allocation and order changes continue to drive the finished-board previews.
+- JavaScript syntax and full browser interaction testing still need verification; user review is required before considering this UI accepted.
