@@ -1,6 +1,6 @@
 # Woodboard Designer — Project Status
 
-Last reviewed: 27 December 2026
+Last reviewed: 28 December 2026
 
 ## Project direction
 
@@ -179,3 +179,11 @@ Validation:
 - Added per-slice promote/relegate arrow controls beside slices assigned to a board; arrows are disabled at the ends of each board's order.
 - Allocation and order changes continue to drive the finished-board previews.
 - JavaScript syntax and full browser interaction testing still need verification; user review is required before considering this UI accepted.
+
+
+## Dual Panel Mode — assembly-side slice controls (28 December 2026)
+
+- Moved slice rotation and promote/relegate controls out of the Slice Inventory cards.
+- Each allocated slice now has its rotation checkbox and ordering arrows displayed alongside its corresponding row in the relevant finished-board end-grain preview.
+- Slice Inventory retains only the Board 1 and Board 2 allocation checkboxes.
+- Browser interaction testing remains outstanding; verify alignment and behaviour on desktop and narrow screens.
