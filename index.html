@@ -66,7 +66,7 @@ td:last-child,th:last-child { text-align:right; white-space:nowrap; }
 .assembly-board { margin-top:16px; border:1px solid var(--line); border-radius:9px; padding:12px; }
 .assembly-board h3 { margin:0 0 10px; }
 .finished-board-wrap { border:1px solid #e7e2dd; border-radius:8px; padding:12px; background:#fff; }
-.finished-board-svg { display:block; width:100%; height:auto; }
+.assembly-layout { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; align-items:start; }\n.finished-board-svg { display:block; width:100%; height:auto; min-width:0; }\n.assembly-slice-controls { display:flex; flex-direction:column; min-width:150px; }\n.assembly-slice-control { display:flex; align-items:center; gap:5px; border-bottom:1px solid #e7e2dd; padding:0 4px; font-size:11px; }\n.assembly-slice-control strong { min-width:30px; }\n.assembly-slice-control label { display:flex; align-items:center; gap:3px; white-space:nowrap; }\n.assembly-slice-control button { min-width:25px; padding:4px 0; }\n@media (max-width:620px) { .assembly-layout { grid-template-columns:minmax(0,1fr); } .assembly-slice-controls { min-width:0; } }
 .finished-slice { cursor:pointer; }
 .finished-slice.selected { stroke:#e06b19 !important; stroke-width:3 !important; }
 .finished-board-note { margin:8px 0 0; color:#625c56; font-size:12px; line-height:1.45; }
@@ -111,8 +111,8 @@ footer { margin-top:12px; color:#6d665f; font-size:11px; line-height:1.4; }
   <div id="warning"></div>
   <div class="drawing"><svg id="board" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Original laminated glue-up on the left and finished end-grain board on the right"></svg></div>
   <section id="panelBPreview" style="display:none;margin-top:18px"><h2>Source panel B preview</h2><div id="statusB" class="small"></div><div class="drawing"><svg id="boardB" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Panel B striped source panel"></svg></div><div class="small" id="dimensionsB"></div></section><section id="sliceInventory" style="display:none;margin-top:18px"><h2>Stage 2 · Slice inventory</h2><p class="small">Each cross-cut section is a separate physical slice. Tick Board 1 or Board 2 beside each slice to allocate it; untick to return it to unused. A slice can belong to only one board. Rotate and promote/relegate controls appear alongside allocated slices. Changes to source dimensions may change the available slice IDs.</p><div class="table-wrap"><table><thead><tr><th>Source</th><th>Available slices</th><th>Slice size (L × W × T)</th><th>End remainder</th></tr></thead><tbody id="sliceSummary"></tbody></table></div><div id="sliceLists" class="slice-lists"></div><div id="sliceAllocationSummary" class="slice-allocation-summary"></div>
-  <div class="assembly-board" id="assemblyBoard1"><h3>Finished Board 1 · end-grain face</h3><div class="finished-board-wrap"><svg id="finishedBoard1" class="finished-board-svg" role="img" aria-label="Schematic end-grain face of Board 1"></svg><p id="finishedBoardNote1" class="finished-board-note"></p></div></div>
-  <div class="assembly-board" id="assemblyBoard2"><h3>Finished Board 2 · end-grain face</h3><div class="finished-board-wrap"><svg id="finishedBoard2" class="finished-board-svg" role="img" aria-label="Schematic end-grain face of Board 2"></svg><p id="finishedBoardNote2" class="finished-board-note"></p></div></div></section>
+  <div class="assembly-board" id="assemblyBoard1"><h3>Finished Board 1 · end-grain face</h3><div class="finished-board-wrap"><div class="assembly-layout"><svg id="finishedBoard1" class="finished-board-svg" role="img" aria-label="Schematic end-grain face of Board 1"></svg><div id="assemblyControls1" class="assembly-slice-controls" aria-label="Board 1 slice controls"></div></div><p id="finishedBoardNote1" class="finished-board-note"></p></div></div>
+  <div class="assembly-board" id="assemblyBoard2"><h3>Finished Board 2 · end-grain face</h3><div class="finished-board-wrap"><div class="assembly-layout"><svg id="finishedBoard2" class="finished-board-svg" role="img" aria-label="Schematic end-grain face of Board 2"></svg><div id="assemblyControls2" class="assembly-slice-controls" aria-label="Board 2 slice controls"></div></div><p id="finishedBoardNote2" class="finished-board-note"></p></div></div></section>
   <div class="table-wrap"><h3>Calculated dimensions and material use</h3><table><thead><tr><th>Measurement</th><th>Calculated value</th></tr></thead><tbody id="dimensions"></tbody></table></div>
 </section>
 </main>
@@ -268,8 +268,10 @@ function renderAssemblyViews(){
     const suffix=key==="board1"?"1":"2";
     const svg=document.getElementById("finishedBoard"+suffix);
     const note=document.getElementById("finishedBoardNote"+suffix);
-    if(!svg||!note)continue;
+    const controls=document.getElementById("assemblyControls"+suffix);
+    if(!svg||!note||!controls)continue;
     svg.innerHTML="";
+    controls.innerHTML="";
     const chosen=sliceOrders[key].map(id=>byId.get(id)).filter(Boolean);
     if(!chosen.length){
       svg.setAttribute("viewBox","0 0 520 160");
@@ -288,6 +290,11 @@ function renderAssemblyViews(){
     let y=pad;
     chosen.forEach(def=>{
       const assignment=sliceAssignments.get(def.id)||{rotated:false};
+      const controlRow=document.createElement("div");controlRow.className="assembly-slice-control";controlRow.style.height=(def.thickness*scale)+"px";
+      const idLabel=document.createElement("strong");idLabel.textContent=def.id;controlRow.appendChild(idLabel);
+      const rotateLabel=document.createElement("label");const rotateBox=document.createElement("input");rotateBox.type="checkbox";rotateBox.checked=!!assignment.rotated;rotateBox.setAttribute("aria-label","Rotate "+def.id+" 180 degrees");rotateBox.addEventListener("change",()=>{assignment.rotated=rotateBox.checked;updateSliceAllocationSummary();renderAssemblyViews();});rotateLabel.append(rotateBox,document.createTextNode("Rotate"));controlRow.appendChild(rotateLabel);
+      [["↑",-1,"Promote"],["↓",1,"Relegate"]].forEach(([symbol,delta,verb])=>{const button=document.createElement("button");button.type="button";button.className="move";button.textContent=symbol;button.title=verb+" "+def.id;button.setAttribute("aria-label",verb+" "+def.id);const index=sliceOrders[key].indexOf(def.id);button.disabled=delta<0?index<=0:index<0||index>=sliceOrders[key].length-1;button.addEventListener("click",()=>moveAssemblySlice(key,def.id,delta));controlRow.appendChild(button);});
+      controls.appendChild(controlRow);
       const source=assignment.rotated?[...def.strips].reverse():def.strips;
       const trim=(def.width-finishedWidth)/2;
       let sourceX=0;
@@ -345,15 +352,6 @@ function updateSliceInventory(){
       wrap.append(box,document.createTextNode(label));allocation.appendChild(wrap);
     });
     tag.appendChild(allocation);
-    const rotate=document.createElement("label");const check=document.createElement("input");check.type="checkbox";check.checked=assignment.rotated;check.setAttribute("aria-label","Rotate slice "+slice.id+" by 180 degrees");check.addEventListener("change",()=>{assignment.rotated=check.checked;updateSliceAllocationSummary();renderAssemblyViews();});rotate.append(check,document.createTextNode("Rotate 180°"));tag.appendChild(rotate);
-    const orderControls=document.createElement("div");orderControls.className="slice-order-controls";
-    [["board1","↑","Promote in Board 1",-1],["board1","↓","Relegate in Board 1",1],["board2","↑","Promote in Board 2",-1],["board2","↓","Relegate in Board 2",1]].forEach(([key,symbol,title,delta])=>{
-      if(assignment.board!==key)return;
-      const button=document.createElement("button");button.type="button";button.className="move";button.textContent=symbol;button.title=title;button.setAttribute("aria-label",title+" "+slice.id);
-      const order=sliceOrders[key],index=order.indexOf(slice.id);button.disabled=delta<0?index<=0:index<0||index>=order.length-1;
-      button.addEventListener("click",()=>moveAssemblySlice(key,slice.id,delta));orderControls.appendChild(button);
-    });
-    if(orderControls.childElementCount)tag.appendChild(orderControls);
     tags.appendChild(tag);
   });if(!x.count){const empty=document.createElement("p");empty.className="small";empty.textContent="No complete slices can be cut with the current settings.";section.appendChild(empty);}section.appendChild(tags);lists.appendChild(section);});
   syncSliceOrders();
